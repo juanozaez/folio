@@ -2,11 +2,11 @@
 
 ## DDD
 
-- Mantén Folio como monolito modular; añade abstracciones o módulos solo cuando resuelvan una necesidad concreta.
-- Organiza el código por capacidades del dominio dentro de las capas existentes. Trata cada capacidad como límite explícito; no conviertas cada carpeta en un paquete o módulo Swift separado sin una necesidad real.
+- Mantén Folio como monolito modular y organiza sus paquetes en los límites de agregado: `Packages/<Aggregate>` (por ejemplo, `Packages/Position`).
+- Dentro de cada paquete, organiza el código por las capas `Domain/`, `Application/` y `Ports/`. No conviertas cada carpeta interna en otro paquete o módulo Swift.
 - Modela conceptos del negocio con nombres propios de Folio. Las entidades y tipos de valor protegen sus invariantes y exponen operaciones con significado; evita modelos de dominio que sean solo datos con reglas repartidas por los casos de uso.
 - Coloca cada regla junto al concepto que puede garantizarla: en un tipo de valor si valida un valor aislado, en una entidad/agregado si depende de su estado y en el caso de uso si coordina datos o políticas de varios objetos.
-- Valida en la entrada la forma y sintaxis de datos externos. Las reglas que determinan si una operación es válida para el negocio deben expresarse en Core y no duplicarse en la interfaz o en el adaptador de persistencia.
+- Valida en la entrada la forma y sintaxis de datos externos. Las reglas que determinan si una operación es válida para el negocio deben expresarse en el paquete del agregado y no duplicarse en la interfaz o en el adaptador de persistencia.
 - Usa tipos de valor cuando aporten significado, validación o seguridad de tipos (por ejemplo, moneda o identificadores). No envuelvas automáticamente cada `String`, número o fecha; la abstracción debe proteger una regla o aclarar un concepto.
 - Prefiere valores inmutables y transiciones explícitas que produzcan un estado actualizado. Centraliza la creación de estados válidos con inicializadores o fábricas apropiadas a los tipos Swift.
 - Mantén los errores de dominio independientes de SwiftUI, GRDB y proveedores. Traduce errores de dominio al estado o mensaje adecuado en el límite de presentación.
@@ -15,8 +15,8 @@
 
 ### Dominio
 
-- `Packages/FolioCore/` contiene dominio, casos de uso y puertos; no debe depender de SwiftUI, AppKit, GRDB ni proveedores externos.
-- Organiza Core en `Domain/`, `Application/` y `Ports/`, agrupando por capacidad cuando ayude a entender el dominio.
+- `Packages/<Aggregate>/` contiene el dominio, los casos de uso y los puertos de un agregado; no debe depender de SwiftUI, AppKit, GRDB ni proveedores externos.
+- Organiza cada paquete de agregado en `Domain/`, `Application/` y `Ports/`.
 - Protege las invariantes financieras en el dominio; no calcules importes, cantidades, dividendos ni rendimientos en vistas o adaptadores.
 
 ### Aplicación
@@ -28,7 +28,7 @@
 ### Infraestructura
 
 - `FolioApp/Infrastructure/` contiene adaptadores para GRDB/SQLite, importación CSV y proveedor/caché de precios.
-- Los adaptadores implementan los puertos de Core y traducen entre el lenguaje de Folio y los formatos de almacenamiento o proveedores externos.
+- Los adaptadores implementan los puertos de los paquetes de agregado y traducen entre el lenguaje de Folio y los formatos de almacenamiento o proveedores externos.
 - Si un proveedor externo tiene conceptos incompatibles con Folio, tradúcelos en el adaptador y no los propagues al dominio.
 - GRDB es un detalle del adaptador de persistencia; ese adaptador posee migraciones versionadas e incrementales.
 
@@ -41,16 +41,16 @@
 ## Puertos y adaptadores
 
 - Mantén los puertos orientados a la capacidad que consume cada caso de uso. Evita interfaces grandes de tipo servicio universal.
-- No filtres nombres ni tipos de GRDB, SwiftUI, AppKit o proveedores externos a través de Core.
+- No filtres nombres ni tipos de GRDB, SwiftUI, AppKit o proveedores externos a través de los paquetes de agregado.
 - Aísla almacenamiento, red, importación, proveedor y caché de precios detrás de puertos pequeños.
-- La dirección de dependencias va desde la app y sus adaptadores hacia Core; dominio y aplicación no conocen detalles externos.
+- La dirección de dependencias va desde la app y sus adaptadores hacia el paquete del agregado; dominio y aplicación no conocen detalles externos.
 
 ## Clean Architecture
 
-- Aplica la regla de dependencias hacia el núcleo: presentación e infraestructura pueden depender de Core; Core nunca importa ni conoce la app, GRDB, SwiftUI o servicios externos.
+- Aplica la regla de dependencias hacia el dominio: presentación e infraestructura pueden depender de un paquete de agregado; ese paquete nunca importa ni conoce la app, GRDB, SwiftUI o servicios externos.
 - Empieza cada capacidad con lo mínimo que necesite: una intención/caso de uso, sus puertos, un adaptador cuando haya una integración concreta y una entrada de presentación. No añadas protocolos o capas sin un motivo de cambio o prueba.
 - Mantén cada caso de uso centrado en una operación del negocio. Si acumula flujos independientes, divídelos por intención y compónlos desde el nivel de aplicación.
-- Define contratos de persistencia/lectura en Core y sus implementaciones en la infraestructura. Los contratos reciben y devuelven tipos de dominio, no filas GRDB, DTO de red ni modelos CSV.
+- Define contratos de persistencia/lectura en el paquete de agregado y sus implementaciones en la infraestructura. Los contratos reciben y devuelven tipos de dominio, no filas GRDB, DTO de red ni modelos CSV.
 - Convierte filas, respuestas del proveedor y registros CSV a tipos de Folio en el adaptador correspondiente. Mantén esas conversiones deterministas y prueba entradas inválidas y límites.
 - Inyecta los puertos en casos de uso y estado de presentación. La construcción de implementaciones concretas pertenece al composition root.
 - Presentación expresa intención del usuario, invoca casos de uso y transforma sus resultados en estado de vista. No importa ni llama directamente a repositorios concretos.
@@ -60,14 +60,14 @@
 ## Anti-corruption layers
 
 - Trata cada integración externa como una frontera: convierte sus modelos, errores y convenciones al lenguaje de Folio dentro de su adaptador.
-- No expongas tipos del proveedor en contratos de Core ni permitas que una decisión de un proveedor se convierta en una regla de dominio por accidente.
+- No expongas tipos del proveedor en contratos del paquete de agregado ni permitas que una decisión de un proveedor se convierta en una regla de dominio por accidente.
 - Para datos importados, separa errores de formato/estructura de los errores de negocio y conserva suficiente contexto para informar qué fila o valor no pudo procesarse.
 
 ## Composition root e inyección
 
 - La app es el único composition root: construye implementaciones concretas y las inyecta en casos de uso y presentación.
 - Prefiere dependencias explícitas a singletons globales o búsquedas ocultas de servicios.
-- Mantén tipos enfocados, acceso `internal` por defecto y expón desde Core solo contratos que la app necesita.
+- Mantén tipos enfocados, acceso `internal` por defecto y expón desde cada paquete solo los contratos que la app necesita.
 
 ## Swift y concurrencia
 
@@ -79,7 +79,7 @@
 
 - SQLite local es la fuente principal de datos; la app debe funcionar sin conexión para consultar la cartera y registrar operaciones.
 - CSV es un formato de intercambio, no una copia de seguridad completa de la base.
-- No añadas dependencias externas a Core ni resuelvas decisiones de producto o finanzas con suposiciones técnicas.
+- No añadas dependencias externas a los paquetes de agregado ni resuelvas decisiones de producto o finanzas con suposiciones técnicas.
 - Consulta la nota del proyecto `Folio/Arquitectura y Stack` para decisiones y límites de producto vigentes.
 
 ## Referencias

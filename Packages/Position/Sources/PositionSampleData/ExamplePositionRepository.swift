@@ -1,28 +1,17 @@
 import Foundation
-import FolioCore
-import FolioSampleData
-import Testing
+import Position
 
-@Test func loadPositionsReturnsThePositionsProvidedByItsPort() async throws {
-    let expected = [
+/// Offline fake adapter that returns Folio's approved, deterministic sample portfolio.
+public struct ExamplePositionRepository: PositionRepository {
+    public init() {}
+
+    public func loadPositions() async throws -> [Position] {
+        Self.positions
+    }
+
+    private static let positions = [
         Position(
-            ticker: "TEST",
-            quantity: decimal("1.25"),
-            purchasePrice: decimal("10.00"),
-            currentPrice: decimal("11.00"),
-            currencyCode: "USD"
-        )
-    ]
-    let useCase = LoadPositions(repository: InMemoryPositionRepository(positions: expected))
-
-    #expect(try await useCase.execute() == expected)
-}
-
-@Test func examplePositionsMatchTheApprovedFixtureInStableOrder() async throws {
-    let useCase = LoadPositions(repository: ExamplePositionRepository())
-
-    #expect(try await useCase.execute() == [
-        Position(
+            id: positionID("00000000-0000-0000-0000-000000000001"),
             ticker: "AAPL",
             quantity: Decimal(4),
             purchasePrice: decimal("172.35"),
@@ -30,6 +19,7 @@ import Testing
             currencyCode: "USD"
         ),
         Position(
+            id: positionID("00000000-0000-0000-0000-000000000002"),
             ticker: "MSFT",
             quantity: Decimal(2),
             purchasePrice: decimal("401.10"),
@@ -37,6 +27,7 @@ import Testing
             currencyCode: "USD"
         ),
         Position(
+            id: positionID("00000000-0000-0000-0000-000000000003"),
             ticker: "NVDA",
             quantity: Decimal(3),
             purchasePrice: decimal("118.50"),
@@ -44,6 +35,7 @@ import Testing
             currencyCode: "USD"
         ),
         Position(
+            id: positionID("00000000-0000-0000-0000-000000000004"),
             ticker: "SAP",
             quantity: Decimal(5),
             purchasePrice: decimal("168.20"),
@@ -51,26 +43,26 @@ import Testing
             currencyCode: "EUR"
         ),
         Position(
+            id: positionID("00000000-0000-0000-0000-000000000005"),
             ticker: "VOW3",
             quantity: Decimal(6),
             purchasePrice: decimal("112.40"),
             currentPrice: decimal("109.75"),
             currencyCode: "EUR"
         )
-    ])
-}
-
-private struct InMemoryPositionRepository: PositionRepository {
-    let positions: [Position]
-
-    func loadPositions() async throws -> [Position] {
-        positions
-    }
+    ]
 }
 
 private func decimal(_ value: String) -> Decimal {
     guard let amount = Decimal(string: value, locale: Locale(identifier: "en_US_POSIX")) else {
-        preconditionFailure("Invalid decimal in the fixed test fixture: \(value)")
+        preconditionFailure("Invalid decimal in the fixed sample fixture: \(value)")
     }
     return amount
+}
+
+private func positionID(_ value: String) -> PositionID {
+    guard let id = UUID(uuidString: value) else {
+        preconditionFailure("Invalid UUID in the fixed sample fixture: \(value)")
+    }
+    return PositionID(rawValue: id)
 }
