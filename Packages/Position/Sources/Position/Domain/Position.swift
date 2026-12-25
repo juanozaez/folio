@@ -9,6 +9,12 @@ public struct PositionID: Hashable, Sendable {
     }
 }
 
+public enum PositionError: Error, Equatable, Sendable {
+    case quantityMustBePositive
+    case purchasePriceMustBePositive
+    case currentPriceMustBePositive
+}
+
 /// A holding entity with one currency shared by its purchase and current prices.
 public struct Position: Identifiable, Sendable {
     public let id: PositionID
@@ -25,7 +31,17 @@ public struct Position: Identifiable, Sendable {
         purchasePrice: Decimal,
         currentPrice: Decimal,
         currencyCode: String
-    ) {
+    ) throws {
+        guard quantity > .zero else {
+            throw PositionError.quantityMustBePositive
+        }
+        guard purchasePrice > .zero else {
+            throw PositionError.purchasePriceMustBePositive
+        }
+        guard currentPrice > .zero else {
+            throw PositionError.currentPriceMustBePositive
+        }
+
         self.id = id
         self.ticker = ticker
         self.quantity = quantity

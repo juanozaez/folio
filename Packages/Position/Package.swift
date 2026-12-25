@@ -6,14 +6,14 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "Position", targets: ["Position"]),
-        .library(name: "PositionSampleData", targets: ["PositionSampleData"])
+        .library(name: "PositionInfrastructure", targets: ["PositionInfrastructure"])
     ],
     targets: [
         .target(name: "Position"),
-        .target(name: "PositionSampleData", dependencies: ["Position"]),
+        .target(name: "PositionInfrastructure", dependencies: ["Position"]),
         .testTarget(
             name: "PositionTests",
-            dependencies: ["Position", "PositionSampleData"]
+            dependencies: ["Position", "PositionInfrastructure"]
         )
     ]
 )

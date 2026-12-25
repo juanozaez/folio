@@ -1,11 +1,11 @@
 import Foundation
 import Position
-import PositionSampleData
+import PositionInfrastructure
 import Testing
 
 @Test func loadPositionsReturnsThePositionsProvidedByItsPort() async throws {
     let expected = [
-        Position(
+        try Position(
             id: positionID("00000000-0000-0000-0000-000000000099"),
             ticker: "TEST",
             quantity: decimal("1.25"),
@@ -14,18 +14,18 @@ import Testing
             currencyCode: "USD"
         )
     ]
-    let useCase = LoadPositions(repository: InMemoryPositionRepository(positions: expected))
+    let useCase = LoadPositions(repository: StubPositionRepository(positions: expected))
 
     let actual = try await useCase.execute()
     #expect(actual.map(snapshot) == expected.map(snapshot))
 }
 
-@Test func examplePositionsMatchTheApprovedFixtureInStableOrder() async throws {
-    let useCase = LoadPositions(repository: ExamplePositionRepository())
+@Test func inMemoryPositionsMatchTheApprovedFixtureInStableOrder() async throws {
+    let useCase = LoadPositions(repository: PositionInfrastructure.InMemoryPositionRepository())
 
     let positions = try await useCase.execute()
     #expect(positions.map(snapshot) == [
-        Position(
+        try Position(
             id: positionID("00000000-0000-0000-0000-000000000001"),
             ticker: "AAPL",
             quantity: Decimal(4),
@@ -33,7 +33,7 @@ import Testing
             currentPrice: decimal("181.20"),
             currencyCode: "USD"
         ),
-        Position(
+        try Position(
             id: positionID("00000000-0000-0000-0000-000000000002"),
             ticker: "MSFT",
             quantity: Decimal(2),
@@ -41,7 +41,7 @@ import Testing
             currentPrice: decimal("417.80"),
             currencyCode: "USD"
         ),
-        Position(
+        try Position(
             id: positionID("00000000-0000-0000-0000-000000000003"),
             ticker: "NVDA",
             quantity: Decimal(3),
@@ -49,7 +49,7 @@ import Testing
             currentPrice: decimal("126.40"),
             currencyCode: "USD"
         ),
-        Position(
+        try Position(
             id: positionID("00000000-0000-0000-0000-000000000004"),
             ticker: "SAP",
             quantity: Decimal(5),
@@ -57,7 +57,7 @@ import Testing
             currentPrice: decimal("174.60"),
             currencyCode: "EUR"
         ),
-        Position(
+        try Position(
             id: positionID("00000000-0000-0000-0000-000000000005"),
             ticker: "VOW3",
             quantity: Decimal(6),
@@ -68,11 +68,48 @@ import Testing
     ].map(snapshot))
 }
 
-private struct InMemoryPositionRepository: PositionRepository {
-    let positions: [Position]
+@Test func positionRejectsNonPositiveQuantity() {
+    for quantity in [Decimal.zero, Decimal(-1)] {
+        #expect(throws: PositionError.quantityMustBePositive) {
+            try Position(
+                id: positionID("00000000-0000-0000-0000-000000000099"),
+                ticker: "TEST",
+                quantity: quantity,
+                purchasePrice: decimal("10.00"),
+                currentPrice: decimal("11.00"),
+                currencyCode: "USD"
+            )
+        }
+    }
+}
 
-    func loadPositions() async throws -> [Position] {
-        positions
+@Test func positionRejectsNonPositivePurchasePrice() {
+    for purchasePrice in [Decimal.zero, Decimal(-1)] {
+        #expect(throws: PositionError.purchasePriceMustBePositive) {
+            try Position(
+                id: positionID("00000000-0000-0000-0000-000000000099"),
+                ticker: "TEST",
+                quantity: Decimal(1),
+                purchasePrice: purchasePrice,
+                currentPrice: decimal("11.00"),
+                currencyCode: "USD"
+            )
+        }
+    }
+}
+
+@Test func positionRejectsNonPositiveCurrentPrice() {
+    for currentPrice in [Decimal.zero, Decimal(-1)] {
+        #expect(throws: PositionError.currentPriceMustBePositive) {
+            try Position(
+                id: positionID("00000000-0000-0000-0000-000000000099"),
+                ticker: "TEST",
+                quantity: Decimal(1),
+                purchasePrice: decimal("10.00"),
+                currentPrice: currentPrice,
+                currencyCode: "USD"
+            )
+        }
     }
 }
 

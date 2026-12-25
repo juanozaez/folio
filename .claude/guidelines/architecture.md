@@ -3,7 +3,7 @@
 ## DDD
 
 - Mantén Folio como monolito modular y organiza sus paquetes en los límites de agregado: `Packages/<Aggregate>` (por ejemplo, `Packages/Position`).
-- Dentro de cada paquete, organiza el código por las capas `Domain/`, `Application/` y `Ports/`. No conviertas cada carpeta interna en otro paquete o módulo Swift.
+- Dentro de cada paquete, organiza el código por las capas `Domain/`, `Application/` e `Infrastructure/`. Coloca los puertos en `Application/Ports/`; no conviertas cada carpeta interna en otro paquete o módulo Swift.
 - Modela conceptos del negocio con nombres propios de Folio. Las entidades y tipos de valor protegen sus invariantes y exponen operaciones con significado; evita modelos de dominio que sean solo datos con reglas repartidas por los casos de uso.
 - Coloca cada regla junto al concepto que puede garantizarla: en un tipo de valor si valida un valor aislado, en una entidad/agregado si depende de su estado y en el caso de uso si coordina datos o políticas de varios objetos.
 - Valida en la entrada la forma y sintaxis de datos externos. Las reglas que determinan si una operación es válida para el negocio deben expresarse en el paquete del agregado y no duplicarse en la interfaz o en el adaptador de persistencia.
@@ -15,8 +15,8 @@
 
 ### Dominio
 
-- `Packages/<Aggregate>/` contiene el dominio, los casos de uso y los puertos de un agregado; no debe depender de SwiftUI, AppKit, GRDB ni proveedores externos.
-- Organiza cada paquete de agregado en `Domain/`, `Application/` y `Ports/`.
+- `Packages/<Aggregate>/` contiene el dominio, los casos de uso, sus puertos y adaptadores en memoria del agregado; no debe depender de SwiftUI, AppKit, GRDB ni proveedores externos.
+- Organiza cada paquete de agregado en `Domain/`, `Application/` e `Infrastructure/`. Los contratos que consume aplicación viven en `Application/Ports/`.
 - Protege las invariantes financieras en el dominio; no calcules importes, cantidades, dividendos ni rendimientos en vistas o adaptadores.
 
 ### Aplicación
@@ -50,7 +50,7 @@
 - Aplica la regla de dependencias hacia el dominio: presentación e infraestructura pueden depender de un paquete de agregado; ese paquete nunca importa ni conoce la app, GRDB, SwiftUI o servicios externos.
 - Empieza cada capacidad con lo mínimo que necesite: una intención/caso de uso, sus puertos, un adaptador cuando haya una integración concreta y una entrada de presentación. No añadas protocolos o capas sin un motivo de cambio o prueba.
 - Mantén cada caso de uso centrado en una operación del negocio. Si acumula flujos independientes, divídelos por intención y compónlos desde el nivel de aplicación.
-- Define contratos de persistencia/lectura en el paquete de agregado y sus implementaciones en la infraestructura. Los contratos reciben y devuelven tipos de dominio, no filas GRDB, DTO de red ni modelos CSV.
+- Define contratos de persistencia/lectura en `Application/Ports/` y sus implementaciones en infraestructura. Los contratos reciben y devuelven tipos de dominio, no filas GRDB, DTO de red ni modelos CSV.
 - Convierte filas, respuestas del proveedor y registros CSV a tipos de Folio en el adaptador correspondiente. Mantén esas conversiones deterministas y prueba entradas inválidas y límites.
 - Inyecta los puertos en casos de uso y estado de presentación. La construcción de implementaciones concretas pertenece al composition root.
 - Presentación expresa intención del usuario, invoca casos de uso y transforma sus resultados en estado de vista. No importa ni llama directamente a repositorios concretos.
