@@ -36,7 +36,7 @@
 
 - Sigue la spec aprobada, `.claude/guidelines/architecture.md`, `.claude/guidelines/testing.md` y `.claude/context/financial-domain.md`.
 - Implementa una tarea/vertical slice cada vez. Para reglas de dominio y casos de uso, aplica TDD: escribe una prueba de comportamiento, confirma que falla por la razón esperada, implementa lo mínimo, confirma que pasa y refactoriza manteniendo verde.
-- Elige el nivel de prueba según el límite: dominio/caso de uso en Core con fakes; adaptador y migración con integración; flujo/interacción propia de SwiftUI con prueba de UI o verificación manual documentada cuando no sea automatizable.
+- Elige el nivel de prueba según el límite: dominio/caso de uso en el paquete del agregado con fakes; adaptador y migración con integración; flujo/interacción propia de SwiftUI con prueba de UI o verificación manual documentada cuando no sea automatizable.
 - No añadas código de producción sin una necesidad trazable a la spec. Actualiza el checklist de la tarea al completar cada comportamiento.
 - Si durante el trabajo cambia el alcance o una regla de negocio, detente en la parte afectada, documenta la pregunta y pide decisión; no amplíes la spec por cuenta propia.
 

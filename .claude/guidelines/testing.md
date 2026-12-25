@@ -10,7 +10,7 @@
 
 ## Pruebas de dominio y aplicación
 
-- Mantén las pruebas de Core en `Packages/FolioCore/Tests/FolioCoreTests/` con Swift Testing.
+- Mantén las pruebas de cada use case en `Packages/<Aggregate>/Tests/` con Swift Testing (por ejemplo, `Packages/Position/Tests/`).
 - Prueba invariantes directamente sobre tipos de dominio y resultados de casos de uso a través de sus puertos.
 - Usa implementaciones falsas en memoria para los puertos. No arranques GRDB, red ni SwiftUI para verificar reglas de negocio.
 - Abarca el camino exitoso y los límites/reglas de negocio relevantes. Comprueba el estado resultante y los efectos visibles, por ejemplo, que una operación se guardó.
@@ -23,7 +23,7 @@
 
 ## Pruebas de interfaz
 
-- Usa pruebas de interfaz para comportamientos propios de SwiftUI y accesibilidad que no puedan verificarse de forma fiable en Core o integración.
+- Usa pruebas de interfaz para comportamientos propios de SwiftUI y accesibilidad que no puedan verificarse de forma fiable en el paquete de agregado o en integración.
 - Evita probar detalles visuales internos cuando una prueba de dominio, aplicación o adaptador pueda verificar el comportamiento necesario.
 
 ## Mantenimiento
