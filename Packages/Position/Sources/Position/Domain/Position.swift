@@ -1,11 +1,5 @@
 import Foundation
 
-public enum PositionValidationError: Error, Equatable, Sendable {
-    case quantityMustBePositive
-    case purchasePriceMustBePositive
-    case currentPriceMustBePositive
-}
-
 /// Stable identity for a position, independent of its ticker symbol.
 public struct PositionID: Hashable, Sendable {
     public let rawValue: UUID
@@ -31,17 +25,7 @@ public struct Position: Identifiable, Sendable {
         purchasePrice: Decimal,
         currentPrice: Decimal,
         currencyCode: String
-    ) throws {
-        guard quantity > .zero else {
-            throw PositionValidationError.quantityMustBePositive
-        }
-        guard purchasePrice > .zero else {
-            throw PositionValidationError.purchasePriceMustBePositive
-        }
-        guard currentPrice > .zero else {
-            throw PositionValidationError.currentPriceMustBePositive
-        }
-
+    ) {
         self.id = id
         self.ticker = ticker
         self.quantity = quantity

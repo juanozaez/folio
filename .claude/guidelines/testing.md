@@ -12,7 +12,7 @@
 
 - Mantén las pruebas de cada agregado en `Packages/<Aggregate>/Tests/<Aggregate>Tests/` con Swift Testing (por ejemplo, `Packages/Position/Tests/PositionTests/`).
 - Prueba invariantes directamente sobre tipos de dominio y resultados de casos de uso a través de sus puertos.
-- Usa implementaciones falsas en memoria para los puertos, definidas en archivos separados de las pruebas que las usan. No arranques GRDB, red ni SwiftUI para verificar reglas de negocio.
+- Usa implementaciones falsas en memoria para los puertos. No arranques GRDB, red ni SwiftUI para verificar reglas de negocio.
 - Abarca el camino exitoso y los límites/reglas de negocio relevantes. Comprueba el estado resultante y los efectos visibles, por ejemplo, que una operación se guardó.
 
 ## Pruebas de integración

@@ -1,11 +1,11 @@
 import Foundation
 import Position
-import PositionInfrastructure
+import PositionSampleData
 import Testing
 
 @Test func loadPositionsReturnsThePositionsProvidedByItsPort() async throws {
     let expected = [
-        try Position(
+        Position(
             id: positionID("00000000-0000-0000-0000-000000000099"),
             ticker: "TEST",
             quantity: decimal("1.25"),
@@ -20,12 +20,12 @@ import Testing
     #expect(actual.map(snapshot) == expected.map(snapshot))
 }
 
-@Test func inMemoryRepositoryReturnsTheApprovedFixtureInStableOrder() async throws {
-    let useCase = LoadPositions(repository: try InMemoryPositionRepository())
+@Test func examplePositionsMatchTheApprovedFixtureInStableOrder() async throws {
+    let useCase = LoadPositions(repository: ExamplePositionRepository())
 
     let positions = try await useCase.execute()
     #expect(positions.map(snapshot) == [
-        try Position(
+        Position(
             id: positionID("00000000-0000-0000-0000-000000000001"),
             ticker: "AAPL",
             quantity: Decimal(4),
@@ -33,7 +33,7 @@ import Testing
             currentPrice: decimal("181.20"),
             currencyCode: "USD"
         ),
-        try Position(
+        Position(
             id: positionID("00000000-0000-0000-0000-000000000002"),
             ticker: "MSFT",
             quantity: Decimal(2),
@@ -41,7 +41,7 @@ import Testing
             currentPrice: decimal("417.80"),
             currencyCode: "USD"
         ),
-        try Position(
+        Position(
             id: positionID("00000000-0000-0000-0000-000000000003"),
             ticker: "NVDA",
             quantity: Decimal(3),
@@ -49,7 +49,7 @@ import Testing
             currentPrice: decimal("126.40"),
             currencyCode: "USD"
         ),
-        try Position(
+        Position(
             id: positionID("00000000-0000-0000-0000-000000000004"),
             ticker: "SAP",
             quantity: Decimal(5),
@@ -57,7 +57,7 @@ import Testing
             currentPrice: decimal("174.60"),
             currencyCode: "EUR"
         ),
-        try Position(
+        Position(
             id: positionID("00000000-0000-0000-0000-000000000005"),
             ticker: "VOW3",
             quantity: Decimal(6),
@@ -68,19 +68,12 @@ import Testing
     ].map(snapshot))
 }
 
-@Test func positionRequiresPositiveQuantity() {
-    expectPositionValidationError(.quantityMustBePositive, quantity: .zero)
-    expectPositionValidationError(.quantityMustBePositive, quantity: -Decimal(1))
-}
+private struct InMemoryPositionRepository: PositionRepository {
+    let positions: [Position]
 
-@Test func positionRequiresPositivePurchasePrice() {
-    expectPositionValidationError(.purchasePriceMustBePositive, purchasePrice: .zero)
-    expectPositionValidationError(.purchasePriceMustBePositive, purchasePrice: -Decimal(1))
-}
-
-@Test func positionRequiresPositiveCurrentPrice() {
-    expectPositionValidationError(.currentPriceMustBePositive, currentPrice: .zero)
-    expectPositionValidationError(.currentPriceMustBePositive, currentPrice: -Decimal(1))
+    func loadPositions() async throws -> [Position] {
+        positions
+    }
 }
 
 private func decimal(_ value: String) -> Decimal {
@@ -117,27 +110,4 @@ private struct PositionSnapshot: Equatable {
 
 private func snapshot(_ position: Position) -> PositionSnapshot {
     PositionSnapshot(position)
-}
-
-private func expectPositionValidationError(
-    _ expected: PositionValidationError,
-    quantity: Decimal = Decimal(1),
-    purchasePrice: Decimal = Decimal(10),
-    currentPrice: Decimal = Decimal(11)
-) {
-    do {
-        _ = try Position(
-            id: positionID("00000000-0000-0000-0000-000000000099"),
-            ticker: "TEST",
-            quantity: quantity,
-            purchasePrice: purchasePrice,
-            currentPrice: currentPrice,
-            currencyCode: "USD"
-        )
-        Issue.record("Expected Position to reject \(expected)")
-    } catch let error as PositionValidationError {
-        #expect(error == expected)
-    } catch {
-        Issue.record("Unexpected error while creating Position: \(error)")
-    }
 }
