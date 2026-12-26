@@ -15,47 +15,31 @@ final class PositionMother {
         )
     }
 
-    static func approvedPortfolio() throws -> [Position] {
+    static func samplePortfolio() throws -> [Position] {
         [
             try Position(
                 id: positionID("00000000-0000-0000-0000-000000000001"),
                 ticker: "AAPL",
-                quantity: Decimal(4),
-                purchasePrice: decimal("172.35"),
-                currentPrice: decimal("181.20"),
+                quantity: Decimal(12),
+                purchasePrice: decimal("185.00"),
+                currentPrice: decimal("185.00"),
                 currencyCode: "USD"
             ),
             try Position(
                 id: positionID("00000000-0000-0000-0000-000000000002"),
                 ticker: "MSFT",
-                quantity: Decimal(2),
-                purchasePrice: decimal("401.10"),
-                currentPrice: decimal("417.80"),
+                quantity: Decimal(5),
+                purchasePrice: decimal("420.00"),
+                currentPrice: decimal("420.00"),
                 currencyCode: "USD"
             ),
             try Position(
                 id: positionID("00000000-0000-0000-0000-000000000003"),
                 ticker: "NVDA",
-                quantity: Decimal(3),
-                purchasePrice: decimal("118.50"),
-                currentPrice: decimal("126.40"),
+                quantity: Decimal(8),
+                purchasePrice: decimal("120.00"),
+                currentPrice: decimal("120.00"),
                 currencyCode: "USD"
-            ),
-            try Position(
-                id: positionID("00000000-0000-0000-0000-000000000004"),
-                ticker: "SAP",
-                quantity: Decimal(5),
-                purchasePrice: decimal("168.20"),
-                currentPrice: decimal("174.60"),
-                currencyCode: "EUR"
-            ),
-            try Position(
-                id: positionID("00000000-0000-0000-0000-000000000005"),
-                ticker: "VOW3",
-                quantity: Decimal(6),
-                purchasePrice: decimal("112.40"),
-                currentPrice: decimal("109.75"),
-                currencyCode: "EUR"
             )
         ]
     }

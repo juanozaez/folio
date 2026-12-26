@@ -24,6 +24,11 @@ public struct Position: Identifiable, Sendable {
     public let currentPrice: Decimal
     public let currencyCode: String
 
+    /// Value of the holding at its current price, before any presentation rounding.
+    public var positionValue: Decimal {
+        quantity * currentPrice
+    }
+
     public init(
         id: PositionID,
         ticker: String,

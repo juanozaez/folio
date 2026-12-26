@@ -11,9 +11,9 @@ import Testing
     #expect(actual.map(snapshot) == expected.map(snapshot))
 }
 
-@Test func inMemoryPositionsMatchTheApprovedFixtureInStableOrder() async throws {
+@Test func inMemoryPositionsMatchTheSampleFixtureInStableOrder() async throws {
     let useCase = LoadPositions(repository: PositionInfrastructure.InMemoryPositionRepository())
-    let expected = try PositionMother.approvedPortfolio()
+    let expected = try PositionMother.samplePortfolio()
 
     let positions = try await useCase.execute()
     #expect(positions.map(snapshot) == expected.map(snapshot))
@@ -32,6 +32,12 @@ import Testing
             )
         }
     }
+}
+
+@Test func positionValueUsesQuantityTimesCurrentPrice() throws {
+    let position = try PositionMother.testPosition()
+
+    #expect(position.positionValue == decimal("13.75"))
 }
 
 @Test func positionRejectsNonPositivePurchasePrice() {

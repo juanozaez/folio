@@ -1,0 +1,196 @@
+import Position
+import SwiftUI
+
+@MainActor
+struct PortfolioView: View {
+    @StateObject private var model: PortfolioPresentationModel
+
+    init(loadPositions: LoadPositions) {
+        _model = StateObject(wrappedValue: PortfolioPresentationModel(loadPositions: loadPositions))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            header
+            sampleNotice
+
+            if model.positions.isEmpty {
+                emptyState
+            } else {
+                positionsSection
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(32)
+        .frame(minWidth: 760, minHeight: 520, alignment: .topLeading)
+        .background(Color(nsColor: .windowBackgroundColor))
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Cartera")
+                .font(.largeTitle.weight(.semibold))
+            Text("Una vista de tus posiciones")
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sampleNotice: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "info.circle.fill")
+                .foregroundStyle(.blue)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Datos de ejemplo")
+                    .font(.headline)
+                Text("Cifras ficticias. No son cotizaciones actuales ni datos de una cartera real.")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 12) {
+            Image(systemName: "chart.pie")
+                .font(.system(size: 32))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text("Todavía no hay posiciones")
+                .font(.title2.weight(.medium))
+            Text("Carga una cartera de ejemplo para explorar esta vista. Sus cifras son ficticias y no son cotizaciones actuales.")
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 460)
+            Button(action: loadSample) {
+                if model.isLoading {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(width: 190)
+                } else {
+                    Text("Cargar cartera de ejemplo")
+                        .frame(width: 190)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(model.isLoading)
+            .padding(.top, 8)
+
+            if let loadError = model.loadError {
+                Text(loadError)
+                    .font(.callout)
+                    .foregroundStyle(.red)
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(24)
+    }
+
+    private var positionsSection: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Posiciones")
+                    .font(.title2.weight(.semibold))
+                Text("\(model.positions.count) posiciones")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button("Cargar ejemplo", action: loadSample)
+                    .disabled(model.isLoading)
+            }
+
+            VStack(spacing: 0) {
+                HStack {
+                    columnHeader("Activo", alignment: .leading)
+                    columnHeader("Cantidad", alignment: .trailing)
+                    columnHeader("Precio de ejemplo", alignment: .trailing)
+                    columnHeader("Valor de posición", alignment: .trailing)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .background(Color.primary.opacity(0.035))
+
+                ForEach(model.positions) { position in
+                    HStack {
+                        Text(position.ticker)
+                            .fontWeight(.semibold)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(formatQuantity(position.quantity))
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        Text(formatAmount(position.currentPrice, currencyCode: position.currencyCode))
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        Text(formatAmount(position.positionValue, currencyCode: position.currencyCode))
+                            .fontWeight(.medium)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                    .overlay(alignment: .bottom) {
+                        Divider()
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .background(.background, in: RoundedRectangle(cornerRadius: 10))
+            .overlay {
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(Color.primary.opacity(0.1))
+            }
+
+            Text("Los datos de ejemplo se mantienen iguales cada vez que los cargas.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func columnHeader(_ title: String, alignment: HorizontalAlignment) -> some View {
+        Text(title)
+            .font(.callout.weight(.medium))
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
+    }
+
+    private func formatQuantity(_ quantity: Decimal) -> String {
+        quantity.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(0...2)))
+    }
+
+    private func formatAmount(_ amount: Decimal, currencyCode: String) -> String {
+        "\(amount.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(2)))) \(currencyCode)"
+    }
+
+    private func loadSample() {
+        model.loadSample()
+    }
+}
+
+@MainActor
+private final class PortfolioPresentationModel: ObservableObject {
+    @Published private(set) var positions: [Position] = []
+    @Published private(set) var isLoading = false
+    @Published private(set) var loadError: String?
+
+    private let loadPositions: LoadPositions
+
+    init(loadPositions: LoadPositions) {
+        self.loadPositions = loadPositions
+    }
+
+    func loadSample() {
+        isLoading = true
+        loadError = nil
+
+        Task {
+            do {
+                positions = try await loadPositions.execute()
+            } catch {
+                loadError = "No se pudo cargar la cartera de ejemplo. Inténtalo de nuevo."
+            }
+            isLoading = false
+        }
+    }
+}
