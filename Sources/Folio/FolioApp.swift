@@ -1,12 +1,12 @@
+import Position
+import PositionInfrastructure
 import SwiftUI
 
 @main
 struct FolioApp: App {
     var body: some Scene {
         WindowGroup {
-            Color(nsColor: .windowBackgroundColor)
-                .frame(minWidth: 900, minHeight: 600)
+            PortfolioView(loadPositions: LoadPositions(repository: InMemoryPositionRepository()))
         }
-        .windowResizability(.contentSize)
     }
 }
