@@ -105,10 +105,11 @@ struct PortfolioView: View {
             }
 
             VStack(spacing: 0) {
-                HStack {
-                    columnHeader("Activo", alignment: .leading)
+                HStack(spacing: 12) {
+                    columnHeader("Empresa", alignment: .leading)
                     columnHeader("Cantidad", alignment: .trailing)
-                    columnHeader("Precio de ejemplo", alignment: .trailing)
+                    columnHeader("Precio de compra", alignment: .trailing)
+                    columnHeader("Precio actual", alignment: .trailing)
                     columnHeader("Valor de posición", alignment: .trailing)
                 }
                 .padding(.horizontal, 16)
@@ -116,16 +117,26 @@ struct PortfolioView: View {
                 .background(Color.primary.opacity(0.035))
 
                 ForEach(model.positions) { position in
-                    HStack {
-                        Text(position.ticker)
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    HStack(spacing: 12) {
+                        HStack(spacing: 10) {
+                            companyIcon(for: position.ticker)
+                            Text(position.ticker)
+                                .fontWeight(.semibold)
+                                .lineLimit(1)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         Text(formatQuantity(position.quantity))
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        Text(formatAmount(position.purchasePrice, currencyCode: position.currencyCode))
+                            .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         Text(formatAmount(position.currentPrice, currencyCode: position.currencyCode))
+                            .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         Text(formatAmount(position.positionValue, currencyCode: position.currencyCode))
                             .fontWeight(.medium)
+                            .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                     }
                     .padding(.horizontal, 16)
@@ -148,10 +159,20 @@ struct PortfolioView: View {
         }
     }
 
+    private func companyIcon(for ticker: String) -> some View {
+        Text(String(ticker.prefix(2)))
+            .font(.caption.weight(.bold))
+            .foregroundStyle(.secondary)
+            .frame(width: 28, height: 28)
+            .background(Color.primary.opacity(0.08), in: Circle())
+            .accessibilityHidden(true)
+    }
+
     private func columnHeader(_ title: String, alignment: HorizontalAlignment) -> some View {
         Text(title)
             .font(.callout.weight(.medium))
             .foregroundStyle(.secondary)
+            .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: alignment == .leading ? .leading : .trailing)
     }
 
