@@ -181,7 +181,16 @@ struct PortfolioView: View {
     }
 
     private func formatAmount(_ amount: Decimal, currencyCode: String) -> String {
-        "\(amount.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(2)))) \(currencyCode)"
+        let symbol: String
+        switch currencyCode.uppercased() {
+        case "USD":
+            symbol = "$"
+        case "EUR":
+            symbol = "€"
+        default:
+            symbol = currencyCode
+        }
+        return "\(amount.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(2)))) \(symbol)"
     }
 
     private func loadSample() {
