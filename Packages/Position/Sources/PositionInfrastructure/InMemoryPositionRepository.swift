@@ -35,6 +35,14 @@ public struct InMemoryPositionRepository: PositionRepository {
                 currentPrice: decimal("120.00"),
                 currencyCode: "USD"
             ),
+            try Position(
+                id: positionID("00000000-0000-0000-0000-000000000004"),
+                ticker: "ASML",
+                quantity: Decimal(3),
+                purchasePrice: decimal("680.00"),
+                currentPrice: decimal("680.00"),
+                currencyCode: "EUR"
+            ),
         ]
     }
 }
