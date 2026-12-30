@@ -1,18 +1,17 @@
 import Foundation
 import Position
-import PositionInfrastructure
 import Testing
 
 @Test func loadPositionsReturnsThePositionsProvidedByItsPort() async throws {
     let expected = [try PositionMother.testPosition()]
-    let useCase = LoadPositions(repository: StubPositionRepository(positions: expected))
+    let useCase = SearchPositions(repository: StubPositionRepository(positions: expected))
 
     let actual = try await useCase.execute()
     #expect(actual.map(snapshot) == expected.map(snapshot))
 }
 
 @Test func inMemoryPositionsMatchTheSampleFixtureInStableOrder() async throws {
-    let useCase = LoadPositions(repository: PositionInfrastructure.InMemoryPositionRepository())
+    let useCase = SearchPositions(repository: InMemoryPositionRepository())
     let expected = try PositionMother.samplePortfolio()
 
     let positions = try await useCase.execute()

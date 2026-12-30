@@ -1,5 +1,5 @@
 /// Loads the positions for the portfolio view through its read port.
-public struct LoadPositions: Sendable {
+public struct SearchPositions: Sendable {
     private let repository: any PositionRepository
 
     public init(repository: any PositionRepository) {

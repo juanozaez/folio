@@ -1,5 +1,4 @@
 import Foundation
-import Position
 
 /// In-memory adapter that returns Folio's fixed, deterministic sample portfolio.
 public struct InMemoryPositionRepository: PositionRepository {

@@ -10,7 +10,11 @@
 
 ## Pruebas de dominio y aplicación
 
-- Mantén las pruebas de cada use case en `Packages/<Aggregate>/Tests/` con Swift Testing (por ejemplo, `Packages/Position/Tests/`).
+- Mantén las pruebas de cada agregado en `Packages/<Aggregate>/Tests/<Aggregate>Tests/` con Swift Testing, organizadas en las carpetas:
+  - `Behaviour/`: pruebas de invariantes de dominio y casos de uso (por ejemplo, `SearchPositionTests`).
+  - `Integration/`: pruebas de adaptadores e infraestructura.
+  - `Acceptance/`: pruebas de flujo completo.
+  - `Shared/`: utilidades y fábricas/Object Mothers compartidos (por ejemplo, `PositionMother`).
 - Prueba invariantes directamente sobre tipos de dominio y resultados de casos de uso a través de sus puertos.
 - Usa implementaciones falsas en memoria para los puertos. No arranques GRDB, red ni SwiftUI para verificar reglas de negocio.
 - Abarca el camino exitoso y los límites/reglas de negocio relevantes. Comprueba el estado resultante y los efectos visibles, por ejemplo, que una operación se guardó.
