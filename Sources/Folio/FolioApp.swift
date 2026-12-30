@@ -1,11 +1,13 @@
 import Position
 import SwiftUI
+import Transaction
 
 @main
 struct FolioApp: App {
     var body: some Scene {
         WindowGroup {
-            PortfolioView(loadPositions: SearchPositions(repository: InMemoryPositionRepository()))
+            let searchTransactions = SearchTransactions(repository: InMemoryTransactionRepository())
+            PortfolioView(loadPositions: SearchPositions(searchTransactions: searchTransactions))
         }
     }
 }
