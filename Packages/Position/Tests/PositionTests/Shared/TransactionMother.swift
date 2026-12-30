@@ -2,6 +2,43 @@ import Foundation
 import Transaction
 
 enum TransactionMother {
+    static func aaplSell() throws -> Transaction {
+        try make(
+            operation: .sell,
+            ticker: "AAPL",
+            quantity: Decimal(1),
+            price: Decimal(150),
+            currencyCode: "USD"
+        )
+    }
+
+    static func buysAtSamePrice(
+        ticker: String,
+        quantities: [Decimal],
+        price: Decimal,
+        currencyCode: String
+    ) throws -> [Transaction] {
+        try quantities.map { quantity in
+            try make(ticker: ticker, quantity: quantity, price: price, currencyCode: currencyCode)
+        }
+    }
+
+    static func asmlBuysAtDifferentPrices() throws -> [Transaction] {
+        [
+            try make(ticker: "ASML", quantity: Decimal(2), price: Decimal(600), currencyCode: "EUR"),
+            try make(ticker: "ASML", quantity: Decimal(3), price: Decimal(700), currencyCode: "EUR"),
+        ]
+    }
+
+    static func positionSearchScenario() throws -> [Transaction] {
+        [
+            try make(ticker: "AAPL", quantity: Decimal(2), price: Decimal(100), currencyCode: "USD"),
+            try make(ticker: "MSFT", quantity: Decimal(1), price: Decimal(400), currencyCode: "USD"),
+            try make(ticker: "AAPL", quantity: Decimal(3), price: Decimal(120), currencyCode: "USD"),
+            try make(ticker: "ASML", quantity: Decimal(1), price: Decimal(600), currencyCode: "EUR"),
+        ]
+    }
+
     static func make(
         id: TransactionID = TransactionID(rawValue: UUID()),
         operation: TransactionOperation = .buy,

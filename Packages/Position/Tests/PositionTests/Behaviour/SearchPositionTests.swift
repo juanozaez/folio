@@ -17,10 +17,12 @@ import Transaction
 }
 
 @Test func positionFromMultipleBuysAtSamePriceSumsQuantityAndInvested() throws {
-    let buys = [
-        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(4), price: decimal("400.00"), currencyCode: "USD"),
-        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(6), price: decimal("400.00"), currencyCode: "USD"),
-    ]
+    let buys = try TransactionMother.buysAtSamePrice(
+        ticker: "MSFT",
+        quantities: [Decimal(4), Decimal(6)],
+        price: Decimal(400),
+        currencyCode: "USD"
+    )
 
     let position = try Position.fromBuyTransactions(buys)
 
@@ -30,10 +32,7 @@ import Transaction
 }
 
 @Test func positionFromMultipleBuysAtDifferentPricesComputesWeightedAverage() throws {
-    let buys = [
-        try TransactionMother.make(ticker: "ASML", quantity: Decimal(2), price: decimal("600.00"), currencyCode: "EUR"),
-        try TransactionMother.make(ticker: "ASML", quantity: Decimal(3), price: decimal("700.00"), currencyCode: "EUR"),
-    ]
+    let buys = try TransactionMother.asmlBuysAtDifferentPrices()
 
     let position = try Position.fromBuyTransactions(buys, currentPrice: decimal("720.00"))
 
@@ -53,13 +52,7 @@ import Transaction
 }
 
 @Test func positionFromNonBuyTransactionThrows() throws {
-    let sell = try TransactionMother.make(
-        operation: .sell,
-        ticker: "AAPL",
-        quantity: Decimal(1),
-        price: decimal("150.00"),
-        currencyCode: "USD"
-    )
+    let sell = try TransactionMother.aaplSell()
 
     #expect(throws: PositionError.nonBuyTransaction) {
         try Position.fromBuyTransactions([sell])
@@ -89,12 +82,7 @@ import Transaction
 }
 
 @Test func searchPositionsBuildsPositionsFromTransactionsInFirstSeenOrder() async throws {
-    let transactions = [
-        try TransactionMother.make(ticker: "AAPL", quantity: Decimal(2), price: decimal("100.00"), currencyCode: "USD"),
-        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currencyCode: "USD"),
-        try TransactionMother.make(ticker: "AAPL", quantity: Decimal(3), price: decimal("120.00"), currencyCode: "USD"),
-        try TransactionMother.make(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currencyCode: "EUR"),
-    ]
+    let transactions = try TransactionMother.positionSearchScenario()
     let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: transactions))
 
     let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
@@ -107,13 +95,7 @@ import Transaction
 }
 
 @Test func searchPositionsIgnoresSalesAndReturnsNoPositionsWithoutBuys() async throws {
-    let sell = try TransactionMother.make(
-        operation: .sell,
-        ticker: "AAPL",
-        quantity: Decimal(1),
-        price: decimal("150.00"),
-        currencyCode: "USD"
-    )
+    let sell = try TransactionMother.aaplSell()
     let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: [sell]))
 
     let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
