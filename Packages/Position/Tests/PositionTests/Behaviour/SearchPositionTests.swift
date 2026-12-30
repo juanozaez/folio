@@ -3,6 +3,93 @@ import Position
 import Testing
 import Transaction
 
+@Test func positionFromSingleBuyTransactionUsesItsQuantityPriceAndInvested() throws {
+    let buy = try makeTransaction(ticker: "AAPL", quantity: Decimal(10), price: decimal("150.00"), currency: "USD")
+
+    let position = try Position.fromBuyTransactions([buy])
+
+    #expect(position.ticker == "AAPL")
+    #expect(position.currencyCode == "USD")
+    #expect(position.quantity == Decimal(10))
+    #expect(position.purchasePrice == decimal("150.00"))
+    #expect(position.invested == decimal("1500.00"))
+    #expect(position.currentPrice == decimal("150.00"))
+}
+
+@Test func positionFromMultipleBuysAtSamePriceSumsQuantityAndInvested() throws {
+    let buys = [
+        try makeTransaction(ticker: "MSFT", quantity: Decimal(4), price: decimal("400.00"), currency: "USD"),
+        try makeTransaction(ticker: "MSFT", quantity: Decimal(6), price: decimal("400.00"), currency: "USD"),
+    ]
+
+    let position = try Position.fromBuyTransactions(buys)
+
+    #expect(position.quantity == Decimal(10))
+    #expect(position.purchasePrice == decimal("400.00"))
+    #expect(position.invested == decimal("4000.00"))
+}
+
+@Test func positionFromMultipleBuysAtDifferentPricesComputesWeightedAverage() throws {
+    let buys = [
+        try makeTransaction(ticker: "ASML", quantity: Decimal(2), price: decimal("600.00"), currency: "EUR"),
+        try makeTransaction(ticker: "ASML", quantity: Decimal(3), price: decimal("700.00"), currency: "EUR"),
+    ]
+
+    let position = try Position.fromBuyTransactions(buys, currentPrice: decimal("720.00"))
+
+    #expect(position.ticker == "ASML")
+    #expect(position.currencyCode == "EUR")
+    #expect(position.quantity == Decimal(5))
+    #expect(position.purchasePrice == decimal("660.00"))
+    #expect(position.invested == decimal("3300.00"))
+    #expect(position.currentPrice == decimal("720.00"))
+    #expect(position.positionValue == decimal("3600.00"))
+}
+
+@Test func positionFromEmptyTransactionsThrows() {
+    #expect(throws: PositionError.emptyTransactions) {
+        try Position.fromBuyTransactions([])
+    }
+}
+
+@Test func positionFromNonBuyTransactionThrows() throws {
+    let sell = try Transaction(
+        id: TransactionID(rawValue: UUID()),
+        operation: .sell,
+        ticker: "AAPL",
+        date: Date(timeIntervalSince1970: 0),
+        quantity: Decimal(1),
+        price: decimal("150.00"),
+        currencyCode: "USD"
+    )
+
+    #expect(throws: PositionError.nonBuyTransaction) {
+        try Position.fromBuyTransactions([sell])
+    }
+}
+
+@Test func positionFromMismatchedTickersThrows() throws {
+    let buys = [
+        try makeTransaction(ticker: "AAPL", quantity: Decimal(1), price: decimal("150.00"), currency: "USD"),
+        try makeTransaction(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currency: "USD"),
+    ]
+
+    #expect(throws: PositionError.mismatchedTicker) {
+        try Position.fromBuyTransactions(buys)
+    }
+}
+
+@Test func positionFromMismatchedCurrenciesThrows() throws {
+    let buys = [
+        try makeTransaction(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currency: "EUR"),
+        try makeTransaction(ticker: "ASML", quantity: Decimal(1), price: decimal("650.00"), currency: "USD"),
+    ]
+
+    #expect(throws: PositionError.mismatchedCurrency) {
+        try Position.fromBuyTransactions(buys)
+    }
+}
+
 @Test func searchPositionsBuildsPositionsFromTransactionsInFirstSeenOrder() async throws {
     let transactions = [
         try makeTransaction(ticker: "AAPL", quantity: Decimal(2), price: decimal("100.00"), currency: "USD"),
