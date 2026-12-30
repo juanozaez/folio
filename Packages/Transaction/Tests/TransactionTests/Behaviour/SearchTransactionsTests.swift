@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Transaction
+import TransactionTestSupport
 
 @Test func searchTransactionsReturnsTransactionsProvidedByItsPort() async throws {
     let expected = [

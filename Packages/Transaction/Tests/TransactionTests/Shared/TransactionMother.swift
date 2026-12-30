@@ -1,4 +1,5 @@
 import Foundation
+import Transaction
 
 /// Builds transactions and reusable transaction scenarios for tests.
 public enum TransactionMother {

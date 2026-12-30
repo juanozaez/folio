@@ -21,7 +21,8 @@ let package = Package(
             name: "PositionTests",
             dependencies: [
                 "Position",
-                .product(name: "Transaction", package: "transaction")
+                .product(name: "Transaction", package: "transaction"),
+                .product(name: "TransactionTestSupport", package: "transaction")
             ]
         )
     ]
