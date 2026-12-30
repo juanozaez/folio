@@ -4,7 +4,7 @@ import Testing
 
 @Test func searchTransactionsReturnsTransactionsProvidedByItsPort() async throws {
     let expected = [
-        try Transaction(
+        try TransactionMother.make(
             id: TransactionID(rawValue: UUID(uuidString: "00000000-0000-0000-0000-000000000201")!),
             operation: .buy,
             ticker: "AAPL",

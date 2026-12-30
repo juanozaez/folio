@@ -4,7 +4,7 @@ import Testing
 import Transaction
 
 @Test func positionFromSingleBuyTransactionUsesItsQuantityPriceAndInvested() throws {
-    let buy = try makeTransaction(ticker: "AAPL", quantity: Decimal(10), price: decimal("150.00"), currency: "USD")
+    let buy = try TransactionMother.make(ticker: "AAPL", quantity: Decimal(10), price: decimal("150.00"), currencyCode: "USD")
 
     let position = try Position.fromBuyTransactions([buy])
 
@@ -18,8 +18,8 @@ import Transaction
 
 @Test func positionFromMultipleBuysAtSamePriceSumsQuantityAndInvested() throws {
     let buys = [
-        try makeTransaction(ticker: "MSFT", quantity: Decimal(4), price: decimal("400.00"), currency: "USD"),
-        try makeTransaction(ticker: "MSFT", quantity: Decimal(6), price: decimal("400.00"), currency: "USD"),
+        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(4), price: decimal("400.00"), currencyCode: "USD"),
+        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(6), price: decimal("400.00"), currencyCode: "USD"),
     ]
 
     let position = try Position.fromBuyTransactions(buys)
@@ -31,8 +31,8 @@ import Transaction
 
 @Test func positionFromMultipleBuysAtDifferentPricesComputesWeightedAverage() throws {
     let buys = [
-        try makeTransaction(ticker: "ASML", quantity: Decimal(2), price: decimal("600.00"), currency: "EUR"),
-        try makeTransaction(ticker: "ASML", quantity: Decimal(3), price: decimal("700.00"), currency: "EUR"),
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(2), price: decimal("600.00"), currencyCode: "EUR"),
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(3), price: decimal("700.00"), currencyCode: "EUR"),
     ]
 
     let position = try Position.fromBuyTransactions(buys, currentPrice: decimal("720.00"))
@@ -53,11 +53,9 @@ import Transaction
 }
 
 @Test func positionFromNonBuyTransactionThrows() throws {
-    let sell = try Transaction(
-        id: TransactionID(rawValue: UUID()),
+    let sell = try TransactionMother.make(
         operation: .sell,
         ticker: "AAPL",
-        date: Date(timeIntervalSince1970: 0),
         quantity: Decimal(1),
         price: decimal("150.00"),
         currencyCode: "USD"
@@ -70,8 +68,8 @@ import Transaction
 
 @Test func positionFromMismatchedTickersThrows() throws {
     let buys = [
-        try makeTransaction(ticker: "AAPL", quantity: Decimal(1), price: decimal("150.00"), currency: "USD"),
-        try makeTransaction(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currency: "USD"),
+        try TransactionMother.make(ticker: "AAPL", quantity: Decimal(1), price: decimal("150.00"), currencyCode: "USD"),
+        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currencyCode: "USD"),
     ]
 
     #expect(throws: PositionError.mismatchedTicker) {
@@ -81,8 +79,8 @@ import Transaction
 
 @Test func positionFromMismatchedCurrenciesThrows() throws {
     let buys = [
-        try makeTransaction(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currency: "EUR"),
-        try makeTransaction(ticker: "ASML", quantity: Decimal(1), price: decimal("650.00"), currency: "USD"),
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currencyCode: "EUR"),
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(1), price: decimal("650.00"), currencyCode: "USD"),
     ]
 
     #expect(throws: PositionError.mismatchedCurrency) {
@@ -92,10 +90,10 @@ import Transaction
 
 @Test func searchPositionsBuildsPositionsFromTransactionsInFirstSeenOrder() async throws {
     let transactions = [
-        try makeTransaction(ticker: "AAPL", quantity: Decimal(2), price: decimal("100.00"), currency: "USD"),
-        try makeTransaction(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currency: "USD"),
-        try makeTransaction(ticker: "AAPL", quantity: Decimal(3), price: decimal("120.00"), currency: "USD"),
-        try makeTransaction(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currency: "EUR"),
+        try TransactionMother.make(ticker: "AAPL", quantity: Decimal(2), price: decimal("100.00"), currencyCode: "USD"),
+        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currencyCode: "USD"),
+        try TransactionMother.make(ticker: "AAPL", quantity: Decimal(3), price: decimal("120.00"), currencyCode: "USD"),
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currencyCode: "EUR"),
     ]
     let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: transactions))
 
@@ -109,11 +107,9 @@ import Transaction
 }
 
 @Test func searchPositionsIgnoresSalesAndReturnsNoPositionsWithoutBuys() async throws {
-    let sell = try Transaction(
-        id: TransactionID(rawValue: UUID()),
+    let sell = try TransactionMother.make(
         operation: .sell,
         ticker: "AAPL",
-        date: Date(timeIntervalSince1970: 0),
         quantity: Decimal(1),
         price: decimal("150.00"),
         currencyCode: "USD"
@@ -191,23 +187,6 @@ struct StubTransactionRepository: TransactionRepository {
     func loadTransactions() async throws -> [Transaction] {
         transactions
     }
-}
-
-private func makeTransaction(
-    ticker: String,
-    quantity: Decimal,
-    price: Decimal,
-    currency: String
-) throws -> Transaction {
-    try Transaction(
-        id: TransactionID(rawValue: UUID()),
-        operation: .buy,
-        ticker: ticker,
-        date: Date(timeIntervalSince1970: 0),
-        quantity: quantity,
-        price: price,
-        currencyCode: currency
-    )
 }
 
 private func decimal(_ value: String) -> Decimal {
