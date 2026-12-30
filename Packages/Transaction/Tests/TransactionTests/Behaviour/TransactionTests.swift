@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 @testable import Transaction
+import TransactionTestSupport
 
 struct TransactionTests {
     private let fixedDate = Date(timeIntervalSince1970: 1_767_225_600) // 2026-01-01T00:00:00Z
@@ -10,7 +11,7 @@ struct TransactionTests {
 
     @Test("Creates valid buy transaction and calculates total amount")
     func createsValidBuyTransaction() throws {
-        let transaction = try Transaction(
+        let transaction = try TransactionMother.make(
             id: fixedID,
             operation: .buy,
             ticker: "AAPL",
@@ -32,7 +33,7 @@ struct TransactionTests {
 
     @Test("Creates valid sell transaction")
     func createsValidSellTransaction() throws {
-        let transaction = try Transaction(
+        let transaction = try TransactionMother.make(
             id: fixedID,
             operation: .sell,
             ticker: "AAPL",
@@ -48,7 +49,7 @@ struct TransactionTests {
 
     @Test("Trims whitespace from ticker and currency code")
     func trimsWhitespaceFromTickerAndCurrency() throws {
-        let transaction = try Transaction(
+        let transaction = try TransactionMother.make(
             id: fixedID,
             operation: .buy,
             ticker: "  ASML  ",
@@ -64,7 +65,7 @@ struct TransactionTests {
 
     @Test("Allows zero price")
     func allowsZeroPrice() throws {
-        let transaction = try Transaction(
+        let transaction = try TransactionMother.make(
             id: fixedID,
             operation: .buy,
             ticker: "AAPL",
@@ -81,7 +82,7 @@ struct TransactionTests {
     @Test("Rejects empty or whitespace-only ticker")
     func rejectsEmptyTicker() {
         #expect(throws: TransactionError.tickerMustNotBeEmpty) {
-            try Transaction(
+            try TransactionMother.make(
                 id: fixedID,
                 operation: .buy,
                 ticker: "   ",
@@ -96,7 +97,7 @@ struct TransactionTests {
     @Test("Rejects zero or negative quantity")
     func rejectsNonPositiveQuantity() {
         #expect(throws: TransactionError.quantityMustBePositive) {
-            try Transaction(
+            try TransactionMother.make(
                 id: fixedID,
                 operation: .buy,
                 ticker: "AAPL",
@@ -108,7 +109,7 @@ struct TransactionTests {
         }
 
         #expect(throws: TransactionError.quantityMustBePositive) {
-            try Transaction(
+            try TransactionMother.make(
                 id: fixedID,
                 operation: .sell,
                 ticker: "AAPL",
@@ -123,7 +124,7 @@ struct TransactionTests {
     @Test("Rejects negative price")
     func rejectsNegativePrice() {
         #expect(throws: TransactionError.priceMustNotBeNegative) {
-            try Transaction(
+            try TransactionMother.make(
                 id: fixedID,
                 operation: .buy,
                 ticker: "AAPL",
@@ -138,7 +139,7 @@ struct TransactionTests {
     @Test("Rejects empty currency code")
     func rejectsEmptyCurrencyCode() {
         #expect(throws: TransactionError.currencyCodeMustNotBeEmpty) {
-            try Transaction(
+            try TransactionMother.make(
                 id: fixedID,
                 operation: .buy,
                 ticker: "AAPL",

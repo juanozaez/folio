@@ -1,21 +1,116 @@
 import Foundation
 import Position
 import Testing
+import Transaction
+import TransactionTestSupport
 
-@Test func loadPositionsReturnsThePositionsProvidedByItsPort() async throws {
-    let expected = [try PositionMother.testPosition()]
-    let useCase = SearchPositions(repository: StubPositionRepository(positions: expected))
+@Test func positionFromSingleBuyTransactionUsesItsQuantityPriceAndInvested() throws {
+    let buy = try TransactionMother.make(ticker: "AAPL", quantity: Decimal(10), price: decimal("150.00"), currencyCode: "USD")
 
-    let actual = try await useCase.execute()
-    #expect(actual.map(snapshot) == expected.map(snapshot))
+    let position = try Position.fromBuyTransactions([buy])
+
+    #expect(position.ticker == "AAPL")
+    #expect(position.currencyCode == "USD")
+    #expect(position.quantity == Decimal(10))
+    #expect(position.purchasePrice == decimal("150.00"))
+    #expect(position.invested == decimal("1500.00"))
+    #expect(position.currentPrice == decimal("150.00"))
 }
 
-@Test func inMemoryPositionsMatchTheSampleFixtureInStableOrder() async throws {
-    let useCase = SearchPositions(repository: InMemoryPositionRepository())
-    let expected = try PositionMother.samplePortfolio()
+@Test func positionFromMultipleBuysAtSamePriceSumsQuantityAndInvested() throws {
+    let buys = try TransactionMother.buysAtSamePrice(
+        ticker: "MSFT",
+        quantities: [Decimal(4), Decimal(6)],
+        price: Decimal(400),
+        currencyCode: "USD"
+    )
 
-    let positions = try await useCase.execute()
-    #expect(positions.map(snapshot) == expected.map(snapshot))
+    let position = try Position.fromBuyTransactions(buys)
+
+    #expect(position.quantity == Decimal(10))
+    #expect(position.purchasePrice == decimal("400.00"))
+    #expect(position.invested == decimal("4000.00"))
+}
+
+@Test func positionFromMultipleBuysAtDifferentPricesComputesWeightedAverage() throws {
+    let buys = try TransactionMother.asmlBuysAtDifferentPrices()
+
+    let position = try Position.fromBuyTransactions(buys, currentPrice: decimal("720.00"))
+
+    #expect(position.ticker == "ASML")
+    #expect(position.currencyCode == "EUR")
+    #expect(position.quantity == Decimal(5))
+    #expect(position.purchasePrice == decimal("660.00"))
+    #expect(position.invested == decimal("3300.00"))
+    #expect(position.currentPrice == decimal("720.00"))
+    #expect(position.positionValue == decimal("3600.00"))
+}
+
+@Test func positionFromEmptyTransactionsThrows() {
+    #expect(throws: PositionError.emptyTransactions) {
+        try Position.fromBuyTransactions([])
+    }
+}
+
+@Test func positionFromNonBuyTransactionThrows() throws {
+    let sell = try TransactionMother.aaplSell()
+
+    #expect(throws: PositionError.nonBuyTransaction) {
+        try Position.fromBuyTransactions([sell])
+    }
+}
+
+@Test func positionFromMismatchedTickersThrows() throws {
+    let buys = [
+        try TransactionMother.make(ticker: "AAPL", quantity: Decimal(1), price: decimal("150.00"), currencyCode: "USD"),
+        try TransactionMother.make(ticker: "MSFT", quantity: Decimal(1), price: decimal("400.00"), currencyCode: "USD"),
+    ]
+
+    #expect(throws: PositionError.mismatchedTicker) {
+        try Position.fromBuyTransactions(buys)
+    }
+}
+
+@Test func positionFromMismatchedCurrenciesThrows() throws {
+    let buys = [
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(1), price: decimal("600.00"), currencyCode: "EUR"),
+        try TransactionMother.make(ticker: "ASML", quantity: Decimal(1), price: decimal("650.00"), currencyCode: "USD"),
+    ]
+
+    #expect(throws: PositionError.mismatchedCurrency) {
+        try Position.fromBuyTransactions(buys)
+    }
+}
+
+@Test func searchPositionsBuildsPositionsFromTransactionsInFirstSeenOrder() async throws {
+    let transactions = try TransactionMother.positionSearchScenario()
+    let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: transactions))
+
+    let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
+
+    #expect(positions.map(\.ticker) == ["AAPL", "MSFT", "ASML"])
+    #expect(positions[0].quantity == Decimal(5))
+    #expect(positions[0].purchasePrice == decimal("112.00"))
+    #expect(positions[0].invested == decimal("560.00"))
+    #expect(positions[0].currencyCode == "USD")
+}
+
+@Test func searchPositionsIgnoresSalesAndReturnsNoPositionsWithoutBuys() async throws {
+    let sell = try TransactionMother.aaplSell()
+    let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: [sell]))
+
+    let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
+
+    #expect(positions.isEmpty)
+}
+
+@Test func inMemoryTransactionsBuildTheSamplePortfolioInStableOrder() async throws {
+    let searchTransactions = SearchTransactions(repository: InMemoryTransactionRepository())
+
+    let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
+
+    #expect(positions.map(\.ticker) == ["AAPL", "MSFT", "NVDA", "ASML"])
+    #expect(positions.map(\.quantity) == [Decimal(12), Decimal(5), Decimal(8), Decimal(3)])
 }
 
 @Test func positionRejectsNonPositiveQuantity() {
@@ -69,38 +164,24 @@ import Testing
     }
 }
 
+struct StubTransactionRepository: TransactionRepository {
+    let transactions: [Transaction]
+
+    func loadTransactions() async throws -> [Transaction] {
+        transactions
+    }
+}
+
 private func decimal(_ value: String) -> Decimal {
     guard let amount = Decimal(string: value, locale: Locale(identifier: "en_US_POSIX")) else {
-        preconditionFailure("Invalid decimal in the fixed test fixture: \(value)")
+        preconditionFailure("Invalid decimal in test fixture: \(value)")
     }
     return amount
 }
 
 private func positionID(_ value: String) -> PositionID {
     guard let id = UUID(uuidString: value) else {
-        preconditionFailure("Invalid UUID in the fixed test fixture: \(value)")
+        preconditionFailure("Invalid UUID in test fixture: \(value)")
     }
     return PositionID(rawValue: id)
-}
-
-private struct PositionSnapshot: Equatable {
-    let id: PositionID
-    let ticker: String
-    let quantity: Decimal
-    let purchasePrice: Decimal
-    let currentPrice: Decimal
-    let currencyCode: String
-
-    init(_ position: Position) {
-        id = position.id
-        ticker = position.ticker
-        quantity = position.quantity
-        purchasePrice = position.purchasePrice
-        currentPrice = position.currentPrice
-        currencyCode = position.currencyCode
-    }
-}
-
-private func snapshot(_ position: Position) -> PositionSnapshot {
-    PositionSnapshot(position)
 }
