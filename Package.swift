@@ -11,8 +11,7 @@ let package = Package(
         .executableTarget(
             name: "Folio",
             dependencies: [
-                .product(name: "Position", package: "position"),
-                .product(name: "PositionInfrastructure", package: "position")
+                .product(name: "Position", package: "position")
             ],
             path: "Sources/Folio"
         )

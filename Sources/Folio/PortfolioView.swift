@@ -5,7 +5,7 @@ import SwiftUI
 struct PortfolioView: View {
     @StateObject private var model: PortfolioPresentationModel
 
-    init(loadPositions: LoadPositions) {
+    init(loadPositions: SearchPositions) {
         _model = StateObject(wrappedValue: PortfolioPresentationModel(loadPositions: loadPositions))
     }
 
@@ -204,9 +204,9 @@ private final class PortfolioPresentationModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var loadError: String?
 
-    private let loadPositions: LoadPositions
+    private let loadPositions: SearchPositions
 
-    init(loadPositions: LoadPositions) {
+    init(loadPositions: SearchPositions) {
         self.loadPositions = loadPositions
     }
 
