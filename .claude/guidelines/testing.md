@@ -8,6 +8,13 @@
 - Usa datos de prueba válidos por defecto y constructores/fábricas con nombres descriptivos. Define explícitamente los valores relevantes y evita aleatoriedad que dificulte reproducir fallos.
 - Al añadir una regla, añade la prueba en la capa que posee esa regla; evita repetir una misma prueba en todos los niveles.
 
+## Dobles de prueba
+
+- Nombra los dobles con el prefijo `Fake` y el puerto que implementan (`FakeTransactionRepository`, `FakeCashDepositRepository`); no uses `Stub`, `Mock` ni `Dummy`.
+- Usa el prefijo `Recording` cuando el doble registre interacciones o errores para comprobarlos en la prueba (`RecordingCashDepositRepository`).
+- Coloca el doble junto al paquete que posee el puerto; si otro paquete lo necesita, expónlo en el producto de soporte de pruebas de ese paquete (`TransactionTestSupport`) y reutilízalo en lugar de duplicarlo.
+- Reserva el sufijo `Mother` para las fábricas de datos de prueba compartidas (`TransactionMother`, `PositionMother`).
+
 ## Pruebas de dominio y aplicación
 
 - Mantén las pruebas de cada agregado en `Packages/<Aggregate>/Tests/<Aggregate>Tests/` con Swift Testing, organizadas en las carpetas:

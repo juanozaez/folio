@@ -7,11 +7,23 @@ let package = Package(
     products: [
         .library(name: "CashDeposit", targets: ["CashDeposit"])
     ],
+    dependencies: [
+        .package(path: "../Transaction")
+    ],
     targets: [
-        .target(name: "CashDeposit"),
+        .target(
+            name: "CashDeposit",
+            dependencies: [
+                .product(name: "Transaction", package: "transaction")
+            ]
+        ),
         .testTarget(
             name: "CashDepositTests",
-            dependencies: ["CashDeposit"]
+            dependencies: [
+                "CashDeposit",
+                .product(name: "Transaction", package: "transaction"),
+                .product(name: "TransactionTestSupport", package: "transaction")
+            ]
         )
     ]
 )

@@ -84,7 +84,7 @@ import TransactionTestSupport
 
 @Test func searchPositionsBuildsPositionsFromTransactionsInFirstSeenOrder() async throws {
     let transactions = try TransactionMother.positionSearchScenario()
-    let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: transactions))
+    let searchTransactions = SearchTransactions(repository: FakeTransactionRepository(transactions: transactions))
 
     let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
 
@@ -97,7 +97,7 @@ import TransactionTestSupport
 
 @Test func searchPositionsIgnoresSalesAndReturnsNoPositionsWithoutBuys() async throws {
     let sell = try TransactionMother.aaplSell()
-    let searchTransactions = SearchTransactions(repository: StubTransactionRepository(transactions: [sell]))
+    let searchTransactions = SearchTransactions(repository: FakeTransactionRepository(transactions: [sell]))
 
     let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
 
@@ -162,16 +162,6 @@ import TransactionTestSupport
             )
         }
     }
-}
-
-struct StubTransactionRepository: TransactionRepository {
-    let transactions: [Transaction]
-
-    func loadTransactions() async throws -> [Transaction] {
-        transactions
-    }
-
-    func add(_ transaction: Transaction) async throws {}
 }
 
 private func decimal(_ value: String) -> Decimal {
