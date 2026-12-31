@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Cash
+@testable import CashDeposit
 
 struct CashDepositTests {
     private let fixedDate = Date(timeIntervalSince1970: 1_767_225_600)

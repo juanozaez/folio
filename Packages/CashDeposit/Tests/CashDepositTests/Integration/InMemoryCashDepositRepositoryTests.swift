@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import Cash
+@testable import CashDeposit
 
 @Test func inMemoryCashDepositRepositoryStartsEmpty() async throws {
     let repository = InMemoryCashDepositRepository()
