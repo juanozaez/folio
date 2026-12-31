@@ -25,6 +25,7 @@ jobs:
 
       - name: Run tests
         run: |
+          swift test --package-path Packages/Cash
           swift test --package-path Packages/Transaction
           swift test --package-path Packages/Position
 

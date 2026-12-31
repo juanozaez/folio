@@ -15,11 +15,12 @@ La documentación oficial y el backlog de Folio están en [Notion](https://app.n
 
 ## Entorno de pruebas
 
-El target `Folio` usa SwiftUI y solo compila en macOS. Los paquetes `Transaction` y `Position` no dependen de SwiftUI, así que sus pruebas también corren en Linux.
+El target `Folio` usa SwiftUI y solo compila en macOS. Los paquetes `Cash`, `Transaction` y `Position` no dependen de SwiftUI, así que sus pruebas también corren en Linux.
 
 En macOS:
 
 ```bash
+swift test --package-path Packages/Cash
 swift test --package-path Packages/Transaction
 swift test --package-path Packages/Position
 swift build   # incluye el ejecutable SwiftUI
@@ -35,6 +36,7 @@ sudo apt-get install -y binutils libc6-dev libcurl4t64 libedit2 libgcc-13-dev \
   libncurses6 libpython3.13 libsqlite3-0 libstdc++-13-dev libxml2 pkg-config tzdata zlib1g-dev
 export PATH=/opt/swift/usr/bin:$PATH
 
+swift test --package-path Packages/Cash
 swift test --package-path Packages/Transaction
 swift test --package-path Packages/Position
 ```
