@@ -1,6 +1,6 @@
 ## Referencias
 
-- Tarjeta Obsidian:
+- Página de Notion: https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link
 - Spec:
 - Tarea técnica:
 
