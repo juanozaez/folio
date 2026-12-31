@@ -1,10 +1,20 @@
 import Foundation
 
-/// In-memory adapter that returns Folio's deterministic sample transactions.
-public struct InMemoryTransactionRepository: TransactionRepository {
+/// In-memory adapter that returns sample transactions and records new ones.
+public actor InMemoryTransactionRepository: TransactionRepository {
+    private var addedTransactions: [Transaction] = []
+
     public init() {}
 
     public func loadTransactions() async throws -> [Transaction] {
+        try Self.sampleTransactions() + addedTransactions
+    }
+
+    public func add(_ transaction: Transaction) async throws {
+        addedTransactions.append(transaction)
+    }
+
+    private static func sampleTransactions() throws -> [Transaction] {
         try [
             makeTransaction("00000000-0000-0000-0000-000000000101", ticker: "AAPL", quantity: 12, price: "185.00", currency: "USD"),
             makeTransaction("00000000-0000-0000-0000-000000000102", ticker: "MSFT", quantity: 5, price: "420.00", currency: "USD"),
