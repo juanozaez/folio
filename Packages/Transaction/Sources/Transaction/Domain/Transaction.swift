@@ -1,25 +1,5 @@
 import Foundation
 
-public struct TransactionID: Hashable, Sendable {
-    public let rawValue: UUID
-
-    public init(rawValue: UUID) {
-        self.rawValue = rawValue
-    }
-}
-
-public enum TransactionOperation: String, Equatable, Sendable {
-    case buy
-    case sell
-}
-
-public enum TransactionError: Error, Equatable, Sendable {
-    case tickerMustNotBeEmpty
-    case quantityMustBePositive
-    case priceMustNotBeNegative
-    case currencyCodeMustNotBeEmpty
-}
-
 public struct Transaction: Identifiable, Equatable, Sendable {
     public let id: TransactionID
     public let operation: TransactionOperation
@@ -65,4 +45,24 @@ public struct Transaction: Identifiable, Equatable, Sendable {
         self.price = price
         self.currencyCode = normalizedCurrency
     }
+}
+
+public struct TransactionID: Hashable, Sendable {
+    public let rawValue: UUID
+
+    public init(rawValue: UUID) {
+        self.rawValue = rawValue
+    }
+}
+
+public enum TransactionOperation: String, Equatable, Sendable {
+    case buy
+    case sell
+}
+
+public enum TransactionError: Error, Equatable, Sendable {
+    case tickerMustNotBeEmpty
+    case quantityMustBePositive
+    case priceMustNotBeNegative
+    case currencyCodeMustNotBeEmpty
 }

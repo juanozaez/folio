@@ -1,5 +1,5 @@
 import Foundation
-import Cash
+import CashDeposit
 
 enum CashDepositMother {
     static func make(

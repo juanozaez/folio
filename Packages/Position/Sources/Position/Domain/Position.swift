@@ -1,24 +1,6 @@
 import Foundation
 import Transaction
 
-public struct PositionID: Hashable, Sendable {
-    public let rawValue: UUID
-
-    public init(rawValue: UUID) {
-        self.rawValue = rawValue
-    }
-}
-
-public enum PositionError: Error, Equatable, Sendable {
-    case quantityMustBePositive
-    case purchasePriceMustBePositive
-    case currentPriceMustBePositive
-    case emptyTransactions
-    case nonBuyTransaction
-    case mismatchedTicker
-    case mismatchedCurrency
-}
-
 public struct Position: Identifiable, Sendable {
     public let id: PositionID
     public let ticker: String
@@ -115,4 +97,22 @@ public struct Position: Identifiable, Sendable {
         self.currentPrice = currentPrice
         self.currencyCode = currencyCode
     }
+}
+
+public struct PositionID: Hashable, Sendable {
+    public let rawValue: UUID
+
+    public init(rawValue: UUID) {
+        self.rawValue = rawValue
+    }
+}
+
+public enum PositionError: Error, Equatable, Sendable {
+    case quantityMustBePositive
+    case purchasePriceMustBePositive
+    case currentPriceMustBePositive
+    case emptyTransactions
+    case nonBuyTransaction
+    case mismatchedTicker
+    case mismatchedCurrency
 }
