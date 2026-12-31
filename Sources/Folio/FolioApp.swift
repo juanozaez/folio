@@ -1,9 +1,12 @@
+import AppKit
 import Position
 import SwiftUI
 import Transaction
 
 @main
 struct FolioApp: App {
+    @NSApplicationDelegateAdaptor(AppActivation.self) private var activation
+
     private let addTransaction: AddTransaction
     private let searchPositions: SearchPositions
 
@@ -18,5 +21,13 @@ struct FolioApp: App {
         WindowGroup {
             PortfolioView(loadPositions: searchPositions, addTransaction: addTransaction)
         }
+    }
+}
+
+@MainActor
+final class AppActivation: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        _ = NSApp.setActivationPolicy(.regular)
+        NSApp.activate()
     }
 }
