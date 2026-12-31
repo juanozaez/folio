@@ -4,10 +4,19 @@ import Transaction
 
 @main
 struct FolioApp: App {
+    private let addTransaction: AddTransaction
+    private let searchPositions: SearchPositions
+
+    init() {
+        let repository = InMemoryTransactionRepository()
+        let searchTransactions = SearchTransactions(repository: repository)
+        addTransaction = AddTransaction(repository: repository)
+        searchPositions = SearchPositions(searchTransactions: searchTransactions)
+    }
+
     var body: some Scene {
         WindowGroup {
-            let searchTransactions = SearchTransactions(repository: InMemoryTransactionRepository())
-            PortfolioView(loadPositions: SearchPositions(searchTransactions: searchTransactions))
+            PortfolioView(loadPositions: searchPositions, addTransaction: addTransaction)
         }
     }
 }
