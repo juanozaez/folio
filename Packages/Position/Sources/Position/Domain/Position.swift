@@ -1,7 +1,6 @@
 import Foundation
 import Transaction
 
-/// Stable identity for a position, independent of its ticker symbol.
 public struct PositionID: Hashable, Sendable {
     public let rawValue: UUID
 
@@ -20,7 +19,6 @@ public enum PositionError: Error, Equatable, Sendable {
     case mismatchedCurrency
 }
 
-/// A holding entity with one currency shared by its purchase and current prices.
 public struct Position: Identifiable, Sendable {
     public let id: PositionID
     public let ticker: String
@@ -30,12 +28,10 @@ public struct Position: Identifiable, Sendable {
     public let currentPrice: Decimal
     public let currencyCode: String
 
-    /// Value of the holding at its current price, before any presentation rounding.
     public var positionValue: Decimal {
         quantity * currentPrice
     }
 
-    /// Builds a position from buys for one ticker and currency.
     public static func fromBuyTransactions(
         _ transactions: [Transaction],
         id: PositionID = PositionID(rawValue: UUID()),

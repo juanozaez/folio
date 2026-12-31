@@ -1,6 +1,5 @@
 import Foundation
 
-/// Stable identity for a transaction.
 public struct TransactionID: Hashable, Sendable {
     public let rawValue: UUID
 
@@ -9,7 +8,6 @@ public struct TransactionID: Hashable, Sendable {
     }
 }
 
-/// Direction of a share transaction.
 public enum TransactionOperation: String, Equatable, Sendable {
     case buy
     case sell
@@ -22,7 +20,6 @@ public enum TransactionError: Error, Equatable, Sendable {
     case currencyCodeMustNotBeEmpty
 }
 
-/// A recorded buy or sell transaction for a single ticker in a specific currency.
 public struct Transaction: Identifiable, Equatable, Sendable {
     public let id: TransactionID
     public let operation: TransactionOperation
@@ -32,7 +29,6 @@ public struct Transaction: Identifiable, Equatable, Sendable {
     public let price: Decimal
     public let currencyCode: String
 
-    /// Total amount of the transaction before any fees or presentation rounding.
     public var totalAmount: Decimal {
         quantity * price
     }

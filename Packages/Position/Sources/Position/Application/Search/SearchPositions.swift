@@ -1,6 +1,5 @@
 import Transaction
 
-/// Builds the portfolio positions from transactions returned by `SearchTransactions`.
 public struct SearchPositions: Sendable {
     private let searchTransactions: SearchTransactions
 

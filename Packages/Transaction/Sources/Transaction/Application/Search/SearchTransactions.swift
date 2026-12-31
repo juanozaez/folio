@@ -1,4 +1,3 @@
-/// Loads the transactions available to the portfolio.
 public struct SearchTransactions: Sendable {
     private let repository: any TransactionRepository
 
