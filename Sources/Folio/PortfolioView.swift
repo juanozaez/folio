@@ -1,12 +1,19 @@
 import Position
 import SwiftUI
+import Transaction
 
 @MainActor
 struct PortfolioView: View {
     @StateObject private var model: PortfolioPresentationModel
+    @State private var isPresentingNewTransaction = false
 
-    init(loadPositions: SearchPositions) {
-        _model = StateObject(wrappedValue: PortfolioPresentationModel(loadPositions: loadPositions))
+    init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
+        _model = StateObject(
+            wrappedValue: PortfolioPresentationModel(
+                loadPositions: loadPositions,
+                addTransaction: addTransaction
+            )
+        )
     }
 
     var body: some View {
@@ -24,16 +31,32 @@ struct PortfolioView: View {
         .padding(32)
         .frame(minWidth: 760, minHeight: 520, alignment: .topLeading)
         .background(Color(nsColor: .windowBackgroundColor))
+        .sheet(isPresented: $isPresentingNewTransaction) {
+            NewTransactionView { input in
+                try await model.add(input)
+            }
+        }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Cartera")
-                .font(.largeTitle.weight(.semibold))
-            Text("Una vista de tus posiciones")
-                .foregroundStyle(.secondary)
+        HStack(alignment: .top, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Cartera")
+                    .font(.largeTitle.weight(.semibold))
+                Text("Una vista de tus posiciones")
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+
+            Spacer()
+
+            Button {
+                isPresentingNewTransaction = true
+            } label: {
+                Label("Añadir transacción", systemImage: "plus")
+            }
+            .buttonStyle(.borderedProminent)
         }
-        .accessibilityElement(children: .combine)
     }
 
     private var sampleNotice: some View {
@@ -62,21 +85,33 @@ struct PortfolioView: View {
                 .accessibilityHidden(true)
             Text("Todavía no hay posiciones")
                 .font(.title2.weight(.medium))
-            Text("Carga una cartera de ejemplo para explorar esta vista. Sus cifras son ficticias y no son cotizaciones actuales.")
+            Text("Añade tu primera transacción o carga una cartera de ejemplo con cifras ficticias para explorar esta vista.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
-            Button(action: loadSample) {
-                if model.isLoading {
-                    ProgressView()
-                        .controlSize(.small)
-                        .frame(width: 190)
-                } else {
-                    Text("Cargar cartera de ejemplo")
+
+            HStack(spacing: 10) {
+                Button {
+                    isPresentingNewTransaction = true
+                } label: {
+                    Text("Añadir transacción")
                         .frame(width: 190)
                 }
+                .buttonStyle(.borderedProminent)
+
+                Button {
+                    reload()
+                } label: {
+                    if model.isLoading {
+                        ProgressView()
+                            .controlSize(.small)
+                            .frame(width: 190)
+                    } else {
+                        Text("Cargar cartera de ejemplo")
+                            .frame(width: 190)
+                    }
+                }
             }
-            .buttonStyle(.borderedProminent)
             .disabled(model.isLoading)
             .padding(.top, 8)
 
@@ -100,7 +135,7 @@ struct PortfolioView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Cargar ejemplo", action: loadSample)
+                Button("Cargar ejemplo", action: reload)
                     .disabled(model.isLoading)
             }
 
@@ -193,8 +228,8 @@ struct PortfolioView: View {
         return "\(amount.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(2)))) \(symbol)"
     }
 
-    private func loadSample() {
-        model.loadSample()
+    private func reload() {
+        model.reload()
     }
 }
 
@@ -205,22 +240,41 @@ private final class PortfolioPresentationModel: ObservableObject {
     @Published private(set) var loadError: String?
 
     private let loadPositions: SearchPositions
+    private let addTransaction: AddTransaction
 
-    init(loadPositions: SearchPositions) {
+    init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
         self.loadPositions = loadPositions
+        self.addTransaction = addTransaction
     }
 
-    func loadSample() {
+    func reload() {
         isLoading = true
         loadError = nil
 
         Task {
-            do {
-                positions = try await loadPositions.execute()
-            } catch {
-                loadError = "No se pudo cargar la cartera de ejemplo. Inténtalo de nuevo."
-            }
+            await loadPositionsFromUseCase()
             isLoading = false
+        }
+    }
+
+    func add(_ input: NewTransactionInput) async throws {
+        try await addTransaction.execute(
+            type: input.operation,
+            ticker: input.ticker,
+            date: input.date,
+            quantity: input.quantity,
+            price: input.price,
+            currencyCode: input.currencyCode
+        )
+        await loadPositionsFromUseCase()
+    }
+
+    private func loadPositionsFromUseCase() async {
+        do {
+            positions = try await loadPositions.execute()
+            loadError = nil
+        } catch {
+            loadError = "No se pudo cargar la cartera. Inténtalo de nuevo."
         }
     }
 }
