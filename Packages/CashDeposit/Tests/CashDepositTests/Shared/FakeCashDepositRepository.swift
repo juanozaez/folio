@@ -1,6 +1,6 @@
 import CashDeposit
 
-struct StubCashDepositRepository: CashDepositRepository {
+struct FakeCashDepositRepository: CashDepositRepository {
     let deposits: [CashDeposit]
 
     func search() async throws -> [CashDeposit] {

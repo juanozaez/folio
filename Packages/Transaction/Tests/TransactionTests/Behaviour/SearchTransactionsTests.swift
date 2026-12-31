@@ -15,19 +15,9 @@ import TransactionTestSupport
             currencyCode: "USD"
         )
     ]
-    let useCase = SearchTransactions(repository: StubTransactionRepository(transactions: expected))
+    let useCase = SearchTransactions(repository: FakeTransactionRepository(transactions: expected))
 
     let actual = try await useCase.execute()
 
     #expect(actual == expected)
-}
-
-private struct StubTransactionRepository: TransactionRepository {
-    let transactions: [Transaction]
-
-    func loadTransactions() async throws -> [Transaction] {
-        transactions
-    }
-
-    func add(_ transaction: Transaction) async throws {}
 }

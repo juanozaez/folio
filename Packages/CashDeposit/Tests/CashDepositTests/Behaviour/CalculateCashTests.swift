@@ -10,8 +10,8 @@ import TransactionTestSupport
         try CashDepositMother.make(amount: Decimal(string: "250.75")!),
     ]
     let useCase = CalculateCash(
-        depositRepository: StubCashDepositRepository(deposits: deposits),
-        searchTransactions: SearchTransactions(repository: StubTransactionRepository(transactions: []))
+        depositRepository: FakeCashDepositRepository(deposits: deposits),
+        searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: []))
     )
 
     let cash = try await useCase.execute()
@@ -23,8 +23,8 @@ import TransactionTestSupport
     let deposits = [try CashDepositMother.make(amount: Decimal(5_000))]
     let purchases = try TransactionMother.asmlBuysAtDifferentPrices()
     let useCase = CalculateCash(
-        depositRepository: StubCashDepositRepository(deposits: deposits),
-        searchTransactions: SearchTransactions(repository: StubTransactionRepository(transactions: purchases))
+        depositRepository: FakeCashDepositRepository(deposits: deposits),
+        searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: purchases))
     )
 
     let cash = try await useCase.execute()
@@ -49,8 +49,8 @@ import TransactionTestSupport
         ),
     ]
     let useCase = CalculateCash(
-        depositRepository: StubCashDepositRepository(deposits: deposits),
-        searchTransactions: SearchTransactions(repository: StubTransactionRepository(transactions: transactions))
+        depositRepository: FakeCashDepositRepository(deposits: deposits),
+        searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: transactions))
     )
 
     let cash = try await useCase.execute()
@@ -68,8 +68,8 @@ import TransactionTestSupport
         currencyCode: "EUR"
     )
     let useCase = CalculateCash(
-        depositRepository: StubCashDepositRepository(deposits: deposits),
-        searchTransactions: SearchTransactions(repository: StubTransactionRepository(transactions: [sale]))
+        depositRepository: FakeCashDepositRepository(deposits: deposits),
+        searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: [sale]))
     )
 
     let cash = try await useCase.execute()
@@ -86,8 +86,8 @@ import TransactionTestSupport
         currencyCode: "EUR"
     )
     let useCase = CalculateCash(
-        depositRepository: StubCashDepositRepository(deposits: deposits),
-        searchTransactions: SearchTransactions(repository: StubTransactionRepository(transactions: [purchase]))
+        depositRepository: FakeCashDepositRepository(deposits: deposits),
+        searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: [purchase]))
     )
 
     let cash = try await useCase.execute()
