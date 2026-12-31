@@ -14,20 +14,19 @@ concurrency:
 
 jobs:
   test:
-    name: Tests y build (macOS)
+    name: Test and build (macOS)
     runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
-      - name: Versión de Swift
+      - name: Swift version
         run: swift --version
 
-      - name: Tests de Transaction
-        run: swift test --package-path Packages/Transaction
+      - name: Run tests
+        run: |
+          swift test --package-path Packages/Transaction
+          swift test --package-path Packages/Position
 
-      - name: Tests de Position
-        run: swift test --package-path Packages/Position
-
-      - name: Build de la app
+      - name: Build app
         run: swift build
