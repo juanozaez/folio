@@ -28,4 +28,6 @@ private struct StubTransactionRepository: TransactionRepository {
     func loadTransactions() async throws -> [Transaction] {
         transactions
     }
+
+    func add(_ transaction: Transaction) async throws {}
 }
