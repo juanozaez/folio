@@ -17,19 +17,24 @@ struct PortfolioView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 28) {
-            header
-            sampleNotice
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 28) {
+                    header
+                    sampleNotice
 
-            if model.positions.isEmpty {
-                emptyState
-            } else {
-                positionsSection
+                    if model.positions.isEmpty {
+                        emptyState
+                    } else {
+                        positionsSection
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(32)
+                .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
             }
-            Spacer(minLength: 0)
         }
-        .padding(32)
-        .frame(minWidth: 760, minHeight: 520, alignment: .topLeading)
+        .frame(minWidth: 760, minHeight: 520)
         .background(Color(nsColor: .windowBackgroundColor))
         .sheet(isPresented: $isPresentingNewTransaction) {
             NewTransactionView { input in
