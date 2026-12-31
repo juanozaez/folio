@@ -1,7 +1,6 @@
 import Foundation
 import Transaction
 
-/// Builds transactions and reusable transaction scenarios for tests.
 public enum TransactionMother {
     public static func aaplSell() throws -> Transaction {
         try make(

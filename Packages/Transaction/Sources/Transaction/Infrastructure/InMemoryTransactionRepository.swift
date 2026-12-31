@@ -1,6 +1,5 @@
 import Foundation
 
-/// In-memory adapter that returns sample transactions and records new ones.
 public actor InMemoryTransactionRepository: TransactionRepository {
     private var addedTransactions: [Transaction] = []
 

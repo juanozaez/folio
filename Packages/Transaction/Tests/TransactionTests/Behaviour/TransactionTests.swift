@@ -4,7 +4,7 @@ import Testing
 import TransactionTestSupport
 
 struct TransactionTests {
-    private let fixedDate = Date(timeIntervalSince1970: 1_767_225_600) // 2026-01-01T00:00:00Z
+    private let fixedDate = Date(timeIntervalSince1970: 1_767_225_600)
     private let fixedID = TransactionID(
         rawValue: UUID(uuidString: "00000000-0000-0000-0000-000000000101")!
     )
