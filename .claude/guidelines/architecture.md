@@ -1,5 +1,9 @@
 # Arquitectura
 
+## Comentarios en código
+
+- No añadas comentarios al código de producción ni a las pruebas, incluidos comentarios de documentación. Expresa la intención con nombres y estructura.
+
 ## DDD
 
 - Mantén Folio como monolito modular y organiza sus paquetes en los límites de agregado: `Packages/<Aggregate>` (por ejemplo, `Packages/Position`).

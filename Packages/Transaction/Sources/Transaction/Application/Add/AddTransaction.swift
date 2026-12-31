@@ -1,6 +1,5 @@
 import Foundation
 
-/// Validates and records a transaction of the requested operation type.
 public struct AddTransaction: Sendable {
     private let repository: any TransactionRepository
 
