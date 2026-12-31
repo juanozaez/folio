@@ -5,12 +5,12 @@ import Testing
 @Test func inMemoryCashDepositRepositoryStartsEmpty() async throws {
     let repository = InMemoryCashDepositRepository()
 
-    let deposits = try await repository.loadCashDeposits()
+    let deposits = try await repository.search()
 
     #expect(deposits.isEmpty)
 }
 
-@Test func inMemoryCashDepositRepositoryReturnsAddedDepositsInInsertionOrder() async throws {
+@Test func inMemoryCashDepositRepositoryReturnsCreatedDepositsInInsertionOrder() async throws {
     let repository = InMemoryCashDepositRepository()
     let first = try CashDepositMother.make(
         id: CashDepositID(rawValue: UUID(uuidString: "00000000-0000-0000-0000-000000000501")!),
@@ -23,10 +23,10 @@ import Testing
         amount: Decimal(string: "250.75")!
     )
 
-    try await repository.add(first)
-    try await repository.add(second)
+    try await repository.create(first)
+    try await repository.create(second)
 
-    let deposits = try await repository.loadCashDeposits()
+    let deposits = try await repository.search()
     #expect(deposits == [first, second])
 }
 
@@ -35,8 +35,8 @@ import Testing
     let otherRepository = InMemoryCashDepositRepository()
     let deposit = try CashDepositMother.make()
 
-    try await repository.add(deposit)
+    try await repository.create(deposit)
 
-    let otherDeposits = try await otherRepository.loadCashDeposits()
+    let otherDeposits = try await otherRepository.search()
     #expect(otherDeposits.isEmpty)
 }

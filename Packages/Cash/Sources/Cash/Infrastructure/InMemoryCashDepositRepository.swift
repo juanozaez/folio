@@ -3,11 +3,11 @@ public actor InMemoryCashDepositRepository: CashDepositRepository {
 
     public init() {}
 
-    public func loadCashDeposits() async throws -> [CashDeposit] {
+    public func search() async throws -> [CashDeposit] {
         deposits
     }
 
-    public func add(_ deposit: CashDeposit) async throws {
+    public func create(_ deposit: CashDeposit) async throws {
         deposits.append(deposit)
     }
 }

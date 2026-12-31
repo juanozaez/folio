@@ -1,17 +1,5 @@
 import Foundation
 
-public struct CashDepositID: Hashable, Sendable {
-    public let rawValue: UUID
-
-    public init(rawValue: UUID) {
-        self.rawValue = rawValue
-    }
-}
-
-public enum CashDepositError: Error, Equatable, Sendable {
-    case amountMustBePositive
-}
-
 public struct CashDeposit: Identifiable, Equatable, Sendable {
     public let id: CashDepositID
     public let date: Date
@@ -26,4 +14,16 @@ public struct CashDeposit: Identifiable, Equatable, Sendable {
         self.date = date
         self.amount = amount
     }
+}
+
+public struct CashDepositID: Hashable, Sendable {
+    public let rawValue: UUID
+
+    public init(rawValue: UUID) {
+        self.rawValue = rawValue
+    }
+}
+
+public enum CashDepositError: Error, Equatable, Sendable {
+    case amountMustBePositive
 }

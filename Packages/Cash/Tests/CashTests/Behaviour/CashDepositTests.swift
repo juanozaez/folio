@@ -10,7 +10,7 @@ struct CashDepositTests {
 
     @Test("Keeps the identity, date and amount of the deposit")
     func keepsIdentityDateAndAmount() throws {
-        let deposit = try CashDepositMother.make(
+        let deposit = try CashDeposit(
             id: fixedID,
             date: fixedDate,
             amount: Decimal(string: "1234.56")!
@@ -23,7 +23,11 @@ struct CashDepositTests {
 
     @Test("Accepts the smallest positive amount")
     func acceptsSmallestPositiveAmount() throws {
-        let deposit = try CashDepositMother.make(amount: Decimal(string: "0.01")!)
+        let deposit = try CashDeposit(
+            id: fixedID,
+            date: fixedDate,
+            amount: Decimal(string: "0.01")!
+        )
 
         #expect(deposit.amount == Decimal(string: "0.01")!)
     }
@@ -31,14 +35,14 @@ struct CashDepositTests {
     @Test("Rejects zero amount")
     func rejectsZeroAmount() {
         #expect(throws: CashDepositError.amountMustBePositive) {
-            try CashDepositMother.make(amount: .zero)
+            try CashDeposit(id: fixedID, date: fixedDate, amount: .zero)
         }
     }
 
     @Test("Rejects negative amount")
     func rejectsNegativeAmount() {
         #expect(throws: CashDepositError.amountMustBePositive) {
-            try CashDepositMother.make(amount: Decimal(-0.01))
+            try CashDeposit(id: fixedID, date: fixedDate, amount: Decimal(-0.01))
         }
     }
 }
