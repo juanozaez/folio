@@ -23,11 +23,7 @@ jobs:
       - name: Swift version
         run: swift --version
 
-      - name: Run tests
+      - name: Build and test
         run: |
-          swift test --package-path Packages/CashDeposit
-          swift test --package-path Packages/Transaction
-          swift test --package-path Packages/Position
-
-      - name: Build app
-        run: swift build
+          swift build
+          swift test

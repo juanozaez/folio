@@ -12,16 +12,16 @@
 
 - Name doubles with the `Fake` prefix and the port they implement (`FakeTransactionRepository`, `FakeCashDepositRepository`); do not use `Stub`, `Mock` or `Dummy`.
 - Use the `Recording` prefix when the double records interactions or errors so the test can assert on them (`RecordingCashDepositRepository`).
-- Place the double next to the package that owns the port; if another package needs it, expose it in that package's test-support product (`TransactionTestSupport`) and reuse it instead of duplicating it.
+- Place the double next to the module that owns the port; if another module needs it, expose it in a test-support target (`TransactionTestSupport`) and reuse it instead of duplicating it.
 - Reserve the `Mother` suffix for shared test-data factories (`TransactionMother`, `PositionMother`).
 
 ## Domain and application tests
 
-- Keep each aggregate's tests in `Packages/<Aggregate>/Tests/<Aggregate>Tests/` with Swift Testing, organized in these folders:
+- Keep each module's tests in `Tests/<Module>Tests/` with Swift Testing, organized in these folders:
   - `Behaviour/`: domain invariant and use case tests (for example, `SearchPositionTests`).
   - `Integration/`: adapter and infrastructure tests.
   - `Acceptance/`: full-flow tests.
-  - `Shared/`: shared utilities and factories or Object Mothers (for example, `PositionMother`).
+  - `Shared/`: utilities and factories used only inside this module (for example, `PositionMother`). Fixtures another module needs live in `Tests/TransactionTestSupport/`.
 - Test invariants directly on domain types and use case results through their ports.
 - Use in-memory fake implementations for ports. Do not start GRDB, network or SwiftUI to verify business rules.
 - Cover the happy path and the relevant boundaries and business rules. Check the resulting state and visible effects, for example that an operation was saved.
@@ -34,7 +34,7 @@
 
 ## UI tests
 
-- Use UI tests for SwiftUI-specific and accessibility behaviours that cannot be verified reliably in the aggregate package or in integration.
+- Use UI tests for SwiftUI-specific and accessibility behaviours that cannot be verified reliably in the aggregate module or in integration.
 - Avoid testing internal visual details when a domain, application or adapter test can verify the needed behaviour.
 
 ## Maintenance

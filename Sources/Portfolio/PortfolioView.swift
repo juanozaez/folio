@@ -1,13 +1,14 @@
+import NewTransaction
 import Position
 import SwiftUI
 import Transaction
 
 @MainActor
-struct PortfolioView: View {
+public struct PortfolioView: View {
     @StateObject private var model: PortfolioPresentationModel
     @State private var isPresentingNewTransaction = false
 
-    init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
+    public init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
         _model = StateObject(
             wrappedValue: PortfolioPresentationModel(
                 loadPositions: loadPositions,
@@ -16,7 +17,7 @@ struct PortfolioView: View {
         )
     }
 
-    var body: some View {
+    public var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
@@ -235,51 +236,5 @@ struct PortfolioView: View {
 
     private func reload() {
         model.reload()
-    }
-}
-
-@MainActor
-private final class PortfolioPresentationModel: ObservableObject {
-    @Published private(set) var positions: [Position] = []
-    @Published private(set) var isLoading = false
-    @Published private(set) var loadError: String?
-
-    private let loadPositions: SearchPositions
-    private let addTransaction: AddTransaction
-
-    init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
-        self.loadPositions = loadPositions
-        self.addTransaction = addTransaction
-    }
-
-    func reload() {
-        isLoading = true
-        loadError = nil
-
-        Task {
-            await loadPositionsFromUseCase()
-            isLoading = false
-        }
-    }
-
-    func add(_ input: NewTransactionInput) async throws {
-        try await addTransaction.execute(
-            type: input.operation,
-            ticker: input.ticker,
-            date: input.date,
-            quantity: input.quantity,
-            price: input.price,
-            currencyCode: input.currencyCode
-        )
-        await loadPositionsFromUseCase()
-    }
-
-    private func loadPositionsFromUseCase() async {
-        do {
-            positions = try await loadPositions.execute()
-            loadError = nil
-        } catch {
-            loadError = "No se pudo cargar la cartera. Inténtalo de nuevo."
-        }
     }
 }

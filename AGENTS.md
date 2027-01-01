@@ -21,15 +21,13 @@ Open every PR ready for review, never as a draft.
 
 ## Test environment
 
-The `Folio` target uses SwiftUI and only builds on macOS. The `CashDeposit`, `Transaction` and `Position` packages do not depend on SwiftUI, so their tests also run on Linux.
+The `Folio` executable and the `Portfolio` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules do not depend on SwiftUI.
 
-On macOS:
+On macOS the whole package builds and every test runs:
 
 ```bash
-swift test --package-path Packages/CashDeposit
-swift test --package-path Packages/Transaction
-swift test --package-path Packages/Position
-swift build   # includes the SwiftUI executable
+swift test
+swift build   # includes the presentation modules and the executable
 ```
 
 On Linux (tested with Swift 6.1.2 on Debian 13, without SwiftUI):
@@ -42,9 +40,9 @@ sudo apt-get install -y binutils libc6-dev libcurl4t64 libedit2 libgcc-13-dev \
   libncurses6 libpython3.13 libsqlite3-0 libstdc++-13-dev libxml2 pkg-config tzdata zlib1g-dev
 export PATH=/opt/swift/usr/bin:$PATH
 
-swift test --package-path Packages/CashDeposit
-swift test --package-path Packages/Transaction
-swift test --package-path Packages/Position
+swift build --target Transaction
+swift build --target Position
+swift build --target CashDeposit
 ```
 
-On Linux, `swift build` at the repository root fails with `no such module 'SwiftUI'`. That is expected: the app builds and is tested on macOS, and CI (`.github/workflows/ci.yml`) does it on a `macos-15` runner.
+On Linux, `swift test` and `swift build` at the repository root fail with `no such module 'SwiftUI'`. SwiftPM builds every target in the package, so the SwiftUI modules block the whole build. That is expected: the full suite and the app build on macOS, and CI (`.github/workflows/ci.yml`) does it on a `macos-15` runner. On Linux you can only check that the aggregate modules compile.
