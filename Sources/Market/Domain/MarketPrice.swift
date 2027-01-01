@@ -22,4 +22,5 @@ public enum MarketPriceError: Error, Equatable, Sendable {
     case priceMustBePositive
     case currencyCodeMustNotBeEmpty
     case priceNotAvailable(ticker: String)
+    case providerUnavailable(ticker: String)
 }

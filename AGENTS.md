@@ -21,7 +21,7 @@ Open every PR ready for review, never as a draft.
 
 ## Test environment
 
-The `Folio` executable and the `Portfolio`, `NewCashDeposit` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules do not depend on SwiftUI.
+The `Folio` executable and the `Portfolio`, `NewCashDeposit` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules and the `Market` shared module do not depend on SwiftUI.
 
 On macOS the whole package builds and every test runs:
 
@@ -40,9 +40,12 @@ sudo apt-get install -y binutils libc6-dev libcurl4t64 libedit2 libgcc-13-dev \
   libncurses6 libpython3.13 libsqlite3-0 libstdc++-13-dev libxml2 pkg-config tzdata zlib1g-dev
 export PATH=/opt/swift/usr/bin:$PATH
 
+swift build --target Market
 swift build --target Transaction
 swift build --target Position
 swift build --target CashDeposit
 ```
 
 On Linux, `swift test` and `swift build` at the repository root fail with `no such module 'SwiftUI'`. SwiftPM builds every target in the package, so the SwiftUI modules block the whole build. That is expected: the full suite and the app build on macOS, and CI (`.github/workflows/ci.yml`) does it on a `macos-15` runner. On Linux you can only check that the aggregate modules compile.
+
+A module that does not import SwiftUI can still be verified with its tests: copy it together with its test target into a scratch package outside the repository and run `swift test` there. `Market` is one of them today. Keep the scratch package out of the repository.

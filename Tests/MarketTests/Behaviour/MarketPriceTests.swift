@@ -1,5 +1,5 @@
 import Foundation
-import Position
+import Market
 import Testing
 
 @Test func marketPriceKeepsTheQuotedPriceAndCurrency() throws {
