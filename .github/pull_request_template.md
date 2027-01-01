@@ -1,31 +1,17 @@
-## Referencias
+<!-- Title: type(scope): summary — feat, fix, chore, docs -->
 
-- Página de Notion: https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link
-- Spec:
-- Tarea técnica:
+## What changes
 
-## Cambio
+<!-- What problem this solves and which modules, packages or targets it touches. -->
 
-<!-- Qué cambia y por qué; resume el comportamiento observable. -->
+## How it was tested
 
-## Criterios de aceptación
+<!-- Commands run and their result. If something was not verified, say so and why. -->
 
-- [ ]
+## Notes for review
 
-## Verificación
+<!-- Decisions, trade-offs and what was deliberately left out. -->
 
-- [ ] Pruebas afectadas ejecutadas
-- [ ] Suite aplicable ejecutada
-- [ ] Formato/lint (si está configurado)
-- [ ] Diff revisado frente a la spec
+## Links
 
-Comandos y resultados:
-
-## Riesgos y límites
-
-- No verificado / razón:
-- Migraciones o impacto en datos:
-
-## Interfaz
-
-<!-- Añade capturas/previews si cambia UI; elimina esta sección si no aplica. -->
+<!-- Notion card, spec under Notes/Folio/Specs/<slug>.md, or issue. -->

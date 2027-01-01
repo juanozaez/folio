@@ -15,6 +15,8 @@ Para tareas de arquitectura usa el skill `swift-architecture-skill` (`.agents/sk
 
 La documentación oficial y el backlog de Folio están en [Notion](https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link).
 
+Toda la actividad en GitHub va en inglés: mensajes de commit, nombres de rama, títulos y cuerpo de PR e issues, y comentarios de revisión. Las notas de Notion, las specs y estas guías siguen en español.
+
 ## Entorno de pruebas
 
 El target `Folio` usa SwiftUI y solo compila en macOS. Los paquetes `CashDeposit`, `Transaction` y `Position` no dependen de SwiftUI, así que sus pruebas también corren en Linux.
