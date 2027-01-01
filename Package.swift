@@ -9,13 +9,14 @@ let package = Package(
         .target(name: "Position", dependencies: ["Transaction"]),
         .target(name: "CashDeposit", dependencies: ["Transaction"]),
         .target(name: "NewTransaction", dependencies: ["Transaction"]),
+        .target(name: "NewCashDeposit", dependencies: ["CashDeposit"]),
         .target(
             name: "Portfolio",
-            dependencies: ["NewTransaction", "Position", "Transaction"]
+            dependencies: ["CashDeposit", "NewCashDeposit", "NewTransaction", "Position", "Transaction"]
         ),
         .executableTarget(
             name: "Folio",
-            dependencies: ["Portfolio", "Position", "Transaction"]
+            dependencies: ["CashDeposit", "Portfolio", "Position", "Transaction"]
         ),
         .testTarget(
             name: "TransactionTests",
@@ -28,6 +29,21 @@ let package = Package(
         .testTarget(
             name: "CashDepositTests",
             dependencies: ["CashDeposit", "Transaction", "TransactionTests"]
+        ),
+        .testTarget(
+            name: "NewCashDepositTests",
+            dependencies: ["NewCashDeposit", "CashDeposit"]
+        ),
+        .testTarget(
+            name: "PortfolioTests",
+            dependencies: [
+                "Portfolio",
+                "CashDeposit",
+                "NewCashDeposit",
+                "NewTransaction",
+                "Position",
+                "Transaction",
+            ]
         )
     ]
 )

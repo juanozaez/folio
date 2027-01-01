@@ -1,4 +1,6 @@
+import CashDeposit
 import Combine
+import NewCashDeposit
 import NewTransaction
 import Position
 import Transaction
@@ -6,15 +8,25 @@ import Transaction
 @MainActor
 final class PortfolioPresentationModel: ObservableObject {
     @Published private(set) var positions: [Position] = []
+    @Published private(set) var cash: Cash?
     @Published private(set) var isLoading = false
     @Published private(set) var loadError: String?
 
     private let loadPositions: SearchPositions
     private let addTransaction: AddTransaction
+    private let calculateCash: CalculateCash
+    private let addCashDeposit: AddCashDeposit
 
-    init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
+    init(
+        loadPositions: SearchPositions,
+        addTransaction: AddTransaction,
+        calculateCash: CalculateCash,
+        addCashDeposit: AddCashDeposit
+    ) {
         self.loadPositions = loadPositions
         self.addTransaction = addTransaction
+        self.calculateCash = calculateCash
+        self.addCashDeposit = addCashDeposit
     }
 
     func reload() {
@@ -22,7 +34,7 @@ final class PortfolioPresentationModel: ObservableObject {
         loadError = nil
 
         Task {
-            await loadPositionsFromUseCase()
+            await loadFromUseCases()
             isLoading = false
         }
     }
@@ -36,12 +48,20 @@ final class PortfolioPresentationModel: ObservableObject {
             price: input.price,
             currencyCode: input.currencyCode
         )
-        await loadPositionsFromUseCase()
+        await loadFromUseCases()
     }
 
-    private func loadPositionsFromUseCase() async {
+    func addDeposit(_ input: NewCashDepositInput) async throws {
+        try await addCashDeposit.execute(date: input.date, amount: input.amount)
+        await loadFromUseCases()
+    }
+
+    private func loadFromUseCases() async {
         do {
-            positions = try await loadPositions.execute()
+            let positions = try await loadPositions.execute()
+            let cash = try await calculateCash.execute()
+            self.positions = positions
+            self.cash = cash
             loadError = nil
         } catch {
             loadError = "No se pudo cargar la cartera. Inténtalo de nuevo."
