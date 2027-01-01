@@ -1,10 +1,10 @@
 import Foundation
 import Position
 
-final class PositionMother {
+public final class PositionMother {
     private init() {}
 
-    static func testPosition() throws -> Position {
+    public static func testPosition() throws -> Position {
         try Position(
             id: positionID("00000000-0000-0000-0000-000000000099"),
             ticker: "TEST",

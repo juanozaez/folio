@@ -1,7 +1,6 @@
 import Foundation
 import Testing
 @testable import Transaction
-import TransactionTestSupport
 
 struct TransactionTests {
     private let fixedDate = Date(timeIntervalSince1970: 1_767_225_600)

@@ -2,7 +2,7 @@ import Foundation
 import Position
 import Testing
 import Transaction
-import TransactionTestSupport
+import TransactionTests
 
 @Test func positionFromSingleBuyTransactionUsesItsQuantityPriceAndInvested() throws {
     let buy = try TransactionMother.make(ticker: "AAPL", quantity: Decimal(10), price: decimal("150.00"), currencyCode: "USD")

@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import CashDeposit
 import Transaction
-import TransactionTestSupport
+import TransactionTests
 
 @Test func cashEqualsDepositsWhenThereAreNoPurchases() async throws {
     let deposits = [

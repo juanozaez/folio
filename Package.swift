@@ -6,11 +6,6 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "Transaction"),
-        .target(
-            name: "TransactionTestSupport",
-            dependencies: ["Transaction"],
-            path: "Tests/TransactionTestSupport"
-        ),
         .target(name: "Position", dependencies: ["Transaction"]),
         .target(name: "CashDeposit", dependencies: ["Transaction"]),
         .target(name: "NewTransaction", dependencies: ["Transaction"]),
@@ -24,15 +19,15 @@ let package = Package(
         ),
         .testTarget(
             name: "TransactionTests",
-            dependencies: ["Transaction", "TransactionTestSupport"]
+            dependencies: ["Transaction"]
         ),
         .testTarget(
             name: "PositionTests",
-            dependencies: ["Position", "Transaction", "TransactionTestSupport"]
+            dependencies: ["Position", "Transaction", "TransactionTests"]
         ),
         .testTarget(
             name: "CashDepositTests",
-            dependencies: ["CashDeposit", "Transaction", "TransactionTestSupport"]
+            dependencies: ["CashDeposit", "Transaction", "TransactionTests"]
         )
     ]
 )

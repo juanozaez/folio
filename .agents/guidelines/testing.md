@@ -12,8 +12,9 @@
 
 - Name doubles with the `Fake` prefix and the port they implement (`FakeTransactionRepository`, `FakeCashDepositRepository`); do not use `Stub`, `Mock` or `Dummy`.
 - Use the `Recording` prefix when the double records interactions or errors so the test can assert on them (`RecordingCashDepositRepository`).
-- Place the double next to the module that owns the port; if another module needs it, expose it in a test-support target (`TransactionTestSupport`) and reuse it instead of duplicating it.
-- Reserve the `Mother` suffix for shared test-data factories (`TransactionMother`, `PositionMother`).
+- Place the double next to the module that owns the port.
+- Every module keeps its shared fixtures in `Tests/<Module>Tests/Shared/`: the fakes for its ports and its Object Mothers. They are `public`, so another test target reuses them by importing `<Module>Tests` instead of duplicating them. For example, `CashDepositTests` imports `TransactionTests` to reach `TransactionMother`.
+- Reserve the `Mother` suffix for test-data factories (`TransactionMother`, `PositionMother`).
 
 ## Domain and application tests
 
@@ -21,7 +22,7 @@
   - `Behaviour/`: domain invariant and use case tests (for example, `SearchPositionTests`).
   - `Integration/`: adapter and infrastructure tests.
   - `Acceptance/`: full-flow tests.
-  - `Shared/`: utilities and factories used only inside this module (for example, `PositionMother`). Fixtures another module needs live in `Tests/TransactionTestSupport/`.
+  - `Shared/`: fakes and Object Mothers, `public` so other test targets can import them.
 - Test invariants directly on domain types and use case results through their ports.
 - Use in-memory fake implementations for ports. Do not start GRDB, network or SwiftUI to verify business rules.
 - Cover the happy path and the relevant boundaries and business rules. Check the resulting state and visible effects, for example that an operation was saved.

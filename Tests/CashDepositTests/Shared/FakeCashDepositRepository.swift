@@ -1,11 +1,15 @@
 import CashDeposit
 
-struct FakeCashDepositRepository: CashDepositRepository {
-    let deposits: [CashDeposit]
+public struct FakeCashDepositRepository: CashDepositRepository {
+    public let deposits: [CashDeposit]
 
-    func search() async throws -> [CashDeposit] {
+    public init(deposits: [CashDeposit]) {
+        self.deposits = deposits
+    }
+
+    public func search() async throws -> [CashDeposit] {
         deposits
     }
 
-    func create(_ deposit: CashDeposit) async throws {}
+    public func create(_ deposit: CashDeposit) async throws {}
 }
