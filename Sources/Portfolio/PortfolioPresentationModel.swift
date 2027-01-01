@@ -11,6 +11,7 @@ final class PortfolioPresentationModel: ObservableObject {
     @Published private(set) var cash: Cash?
     @Published private(set) var isLoading = false
     @Published private(set) var loadError: String?
+    private(set) var hasLoadedPortfolio = false
 
     var totals: PortfolioTotals? {
         guard let cash else {
@@ -73,5 +74,6 @@ final class PortfolioPresentationModel: ObservableObject {
         } catch {
             loadError = "No se pudo cargar la cartera. Inténtalo de nuevo."
         }
+        hasLoadedPortfolio = true
     }
 }

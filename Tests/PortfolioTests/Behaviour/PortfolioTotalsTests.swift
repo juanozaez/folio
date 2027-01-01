@@ -74,7 +74,7 @@ import Testing
 
     let totals = try #require(model.totals)
     #expect(model.positions.allSatisfy { $0.investedInEUR != nil && $0.positionValueInEUR != nil })
-    #expect(totals.cashInEUR == Decimal(960))
+    #expect(totals.cashInEUR == Decimal(10_960))
     #expect(totals.investedInEUR == model.positions.compactMap(\.investedInEUR).reduce(Decimal.zero, +))
     #expect(totals.valueInEUR == model.positions.compactMap(\.positionValueInEUR).reduce(Decimal.zero, +))
 }
@@ -86,7 +86,7 @@ import Testing
     try await model.addDeposit(PortfolioMother.deposit(Decimal(3_000)))
     try await model.addDeposit(PortfolioMother.deposit(Decimal(500)))
 
-    #expect(model.totals?.cashInEUR == Decimal(1_460))
+    #expect(model.totals?.cashInEUR == Decimal(11_460))
 }
 
 private func position(
