@@ -1,5 +1,7 @@
+import ExchangeRates
 import Foundation
 import Position
+import StockPrices
 import Testing
 import Transaction
 import TransactionTests
@@ -86,7 +88,7 @@ import TransactionTests
     let transactions = try TransactionMother.positionSearchScenario()
     let searchTransactions = SearchTransactions(repository: FakeTransactionRepository(transactions: transactions))
 
-    let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
+    let positions = try await makeSearchPositions(searchTransactions).execute()
 
     #expect(positions.map(\.ticker) == ["AAPL", "MSFT", "ASML"])
     #expect(positions[0].quantity == Decimal(5))
@@ -99,7 +101,7 @@ import TransactionTests
     let sell = try TransactionMother.aaplSell()
     let searchTransactions = SearchTransactions(repository: FakeTransactionRepository(transactions: [sell]))
 
-    let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
+    let positions = try await makeSearchPositions(searchTransactions).execute()
 
     #expect(positions.isEmpty)
 }
@@ -107,7 +109,7 @@ import TransactionTests
 @Test func inMemoryTransactionsBuildTheSamplePortfolioInStableOrder() async throws {
     let searchTransactions = SearchTransactions(repository: InMemoryTransactionRepository())
 
-    let positions = try await SearchPositions(searchTransactions: searchTransactions).execute()
+    let positions = try await makeSearchPositions(searchTransactions).execute()
 
     #expect(positions.map(\.ticker) == ["AAPL", "MSFT", "NVDA", "ASML"])
     #expect(positions.map(\.quantity) == [Decimal(12), Decimal(5), Decimal(8), Decimal(3)])
@@ -176,4 +178,12 @@ private func positionID(_ value: String) -> PositionID {
         preconditionFailure("Invalid UUID in test fixture: \(value)")
     }
     return PositionID(rawValue: id)
+}
+
+private func makeSearchPositions(_ searchTransactions: SearchTransactions) -> SearchPositions {
+    SearchPositions(
+        searchTransactions: searchTransactions,
+        stockPrices: InMemoryStockPriceProvider(),
+        exchangeRates: InMemoryExchangeRateProvider()
+    )
 }

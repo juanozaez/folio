@@ -193,9 +193,10 @@ public struct PortfolioView: View {
                 HStack(spacing: 12) {
                     columnHeader("Empresa", alignment: .leading)
                     columnHeader("Cantidad", alignment: .trailing)
-                    columnHeader("Precio de compra", alignment: .trailing)
-                    columnHeader("Precio actual", alignment: .trailing)
-                    columnHeader("Valor de posición", alignment: .trailing)
+                    columnHeader("Precio", alignment: .trailing)
+                    columnHeader("Precio €", alignment: .trailing)
+                    columnHeader("Invertido €", alignment: .trailing)
+                    columnHeader("Valor €", alignment: .trailing)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -213,13 +214,16 @@ public struct PortfolioView: View {
                         Text(formatQuantity(position.quantity))
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(formatAmount(position.purchasePrice, currencyCode: position.currencyCode))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
                         Text(formatAmount(position.currentPrice, currencyCode: position.currencyCode))
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(formatAmount(position.positionValue, currencyCode: position.currencyCode))
+                        Text(formatAmount(position.currentPriceInEUR, currencyCode: Cash.currencyCode))
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        Text(formatAmount(position.investedInEUR, currencyCode: Cash.currencyCode))
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                        Text(formatAmount(position.positionValueInEUR, currencyCode: Cash.currencyCode))
                             .fontWeight(.medium)
                             .lineLimit(1)
                             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -265,7 +269,10 @@ public struct PortfolioView: View {
         quantity.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(0...2)))
     }
 
-    private func formatAmount(_ amount: Decimal, currencyCode: String) -> String {
+    private func formatAmount(_ amount: Decimal?, currencyCode: String) -> String {
+        guard let amount else {
+            return "—"
+        }
         let symbol: String
         switch currencyCode.uppercased() {
         case "USD":
