@@ -6,7 +6,7 @@ import Transaction
 public struct SearchPositions: Sendable {
     private let searchTransactions: SearchTransactions
     private let stockPrices: any StockPriceProvider
-    private let exchangeRates: any ExchangeRateProvider
+    private let exchangeRatesToEUR: ExchangeRatesToEUR
 
     public init(
         searchTransactions: SearchTransactions,
@@ -15,7 +15,7 @@ public struct SearchPositions: Sendable {
     ) {
         self.searchTransactions = searchTransactions
         self.stockPrices = stockPrices
-        self.exchangeRates = exchangeRates
+        self.exchangeRatesToEUR = ExchangeRatesToEUR(provider: exchangeRates)
     }
 
     public func execute() async throws -> [Position] {
@@ -36,7 +36,7 @@ public struct SearchPositions: Sendable {
         }
 
         let quotes = try await quotes(forTickers: groupOrder.map(\.ticker))
-        let rates = try await exchangeRatesToEUR(forCurrencies: groupOrder.map(\.currencyCode))
+        let rates = try await exchangeRatesToEUR.rates(for: groupOrder.map(\.currencyCode))
 
         return try groupOrder.map { key in
             try Position.fromBuyTransactions(
@@ -78,28 +78,6 @@ public struct SearchPositions: Sendable {
                 }
             }
             return quotes
-        }
-    }
-
-    private func exchangeRatesToEUR(forCurrencies currencies: [String]) async throws -> [String: ExchangeRate] {
-        let exchangeRates = self.exchangeRates
-        return try await withThrowingTaskGroup(of: (String, ExchangeRate?).self) { group in
-            for currency in Set(currencies.map(CurrencyCode.normalized)) where currency != CurrencyCode.eur {
-                group.addTask {
-                    do {
-                        return (currency, try await exchangeRates.rate(from: currency, to: CurrencyCode.eur))
-                    } catch {
-                        try Task.checkCancellation()
-                        return (currency, nil)
-                    }
-                }
-            }
-
-            var rates: [String: ExchangeRate] = [:]
-            for try await (currency, rate) in group {
-                rates[currency] = rate
-            }
-            return rates
         }
     }
 }

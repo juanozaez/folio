@@ -1,11 +1,11 @@
 import CashDeposit
 import ExchangeRates
 import Foundation
-@testable import Portfolio
 import Position
+@testable import Portfolio
 import Testing
 
-@Test func totalsAddEveryPositionInEURPlusTheCashBalance() throws {
+@Test func totalsTakeTheDepositedAmountAsTheInvestedTotal() throws {
     let totals = PortfolioTotals(
         positions: [
             try position(
@@ -24,23 +24,26 @@ import Testing
                 currencyCode: "EUR"
             ),
         ],
-        cash: Cash(available: Decimal(960))
+        cash: Cash(available: Decimal(960), deposited: Decimal(4_500))
     )
 
-    #expect(totals.investedInEUR == Decimal(3_800))
+    #expect(totals.investedInEUR == Decimal(4_500))
     #expect(totals.cashInEUR == Decimal(960))
-    #expect(totals.valueInEUR == Decimal(3_260))
+    #expect(totals.valueInEUR == Decimal(4_220))
 }
 
-@Test func totalsOfAnEmptyPortfolioAreZeroInvestedAndZeroValue() throws {
-    let totals = PortfolioTotals(positions: [], cash: Cash(available: Decimal(500)))
+@Test func totalsOfAnEmptyPortfolioAreTheDepositsAndTheCash() throws {
+    let totals = PortfolioTotals(
+        positions: [],
+        cash: Cash(available: Decimal(500), deposited: Decimal(1_000))
+    )
 
-    #expect(totals.investedInEUR == Decimal.zero)
+    #expect(totals.investedInEUR == Decimal(1_000))
     #expect(totals.cashInEUR == Decimal(500))
-    #expect(totals.valueInEUR == Decimal.zero)
+    #expect(totals.valueInEUR == Decimal(500))
 }
 
-@Test func totalsKeepTheCashBalanceWhenAPositionHasNoEURValue() throws {
+@Test func totalsKeepTheDepositsAndTheCashWhenAPositionHasNoEURValue() throws {
     let positionWithoutExchangeRate = try position(
         id: "00000000-0000-0000-0000-000000000203",
         quantity: Decimal(10),
@@ -51,11 +54,22 @@ import Testing
 
     let totals = PortfolioTotals(
         positions: [positionWithoutExchangeRate],
-        cash: Cash(available: Decimal(960))
+        cash: Cash(available: Decimal(960), deposited: Decimal(4_500))
     )
 
-    #expect(totals.investedInEUR == nil)
+    #expect(totals.investedInEUR == Decimal(4_500))
     #expect(totals.cashInEUR == Decimal(960))
+    #expect(totals.valueInEUR == nil)
+}
+
+@Test func totalsKeepTheDepositsWhenTheCashIsUnknown() throws {
+    let totals = PortfolioTotals(
+        positions: [],
+        cash: Cash(available: nil, deposited: Decimal(1_000))
+    )
+
+    #expect(totals.investedInEUR == Decimal(1_000))
+    #expect(totals.cashInEUR == nil)
     #expect(totals.valueInEUR == nil)
 }
 
@@ -67,26 +81,29 @@ import Testing
 }
 
 @MainActor
-@Test func headerTotalsAddThePositionsInEURAndTheCashBalance() async throws {
+@Test func headerTotalsFollowTheDepositsTheCashAndThePositionsValue() async throws {
     let model = PortfolioMother.model()
 
     try await model.addDeposit(PortfolioMother.deposit(Decimal(3_000)))
 
     let totals = try #require(model.totals)
-    #expect(model.positions.allSatisfy { $0.investedInEUR != nil && $0.positionValueInEUR != nil })
-    #expect(totals.cashInEUR == Decimal(10_960))
-    #expect(totals.investedInEUR == model.positions.compactMap(\.investedInEUR).reduce(Decimal.zero, +))
-    #expect(totals.valueInEUR == model.positions.compactMap(\.positionValueInEUR).reduce(Decimal.zero, +))
+    let cashInEUR = try #require(totals.cashInEUR)
+    let investedInEUR = model.positions.compactMap(\.investedInEUR).reduce(Decimal.zero, +)
+    let positionsValueInEUR = model.positions.compactMap(\.positionValueInEUR).reduce(Decimal.zero, +)
+
+    #expect(totals.investedInEUR == Decimal(13_000))
+    #expect(cashInEUR == Decimal(13_000) - investedInEUR)
+    #expect(totals.valueInEUR == positionsValueInEUR + cashInEUR)
 }
 
 @MainActor
-@Test func headerTotalsFollowEveryIncome() async throws {
+@Test func headerTotalsGrowWithEveryIncome() async throws {
     let model = PortfolioMother.model()
 
     try await model.addDeposit(PortfolioMother.deposit(Decimal(3_000)))
     try await model.addDeposit(PortfolioMother.deposit(Decimal(500)))
 
-    #expect(model.totals?.cashInEUR == Decimal(11_460))
+    #expect(model.totals?.investedInEUR == Decimal(13_500))
 }
 
 private func position(

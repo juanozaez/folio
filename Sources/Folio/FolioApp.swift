@@ -20,15 +20,17 @@ struct FolioApp: App {
         let transactionRepository = InMemoryTransactionRepository()
         let cashDepositRepository = InMemoryCashDepositRepository()
         let searchTransactions = SearchTransactions(repository: transactionRepository)
+        let exchangeRates = InMemoryExchangeRateProvider()
         addTransaction = AddTransaction(repository: transactionRepository)
         searchPositions = SearchPositions(
             searchTransactions: searchTransactions,
             stockPrices: InMemoryStockPriceProvider(),
-            exchangeRates: InMemoryExchangeRateProvider()
+            exchangeRates: exchangeRates
         )
         calculateCash = CalculateCash(
             depositRepository: cashDepositRepository,
-            searchTransactions: searchTransactions
+            searchTransactions: searchTransactions,
+            exchangeRates: exchangeRates
         )
         addCashDeposit = AddCashDeposit(repository: cashDepositRepository)
     }

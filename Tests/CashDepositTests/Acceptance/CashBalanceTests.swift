@@ -1,16 +1,18 @@
+import CashDeposit
+import ExchangeRates
 import Foundation
 import Testing
-import CashDeposit
 import Transaction
 
-@Test func recordedDepositsAndEuroPurchasesUpdateAvailableCash() async throws {
+@Test func recordedDepositsAndPurchasesUpdateTheAvailableCash() async throws {
     let depositRepository = InMemoryCashDepositRepository()
     let transactionRepository = InMemoryTransactionRepository()
     let addCashDeposit = AddCashDeposit(repository: depositRepository)
     let addTransaction = AddTransaction(repository: transactionRepository)
     let calculateCash = CalculateCash(
         depositRepository: depositRepository,
-        searchTransactions: SearchTransactions(repository: transactionRepository)
+        searchTransactions: SearchTransactions(repository: transactionRepository),
+        exchangeRates: InMemoryExchangeRateProvider()
     )
 
     try await addCashDeposit.execute(
@@ -28,18 +30,30 @@ import Transaction
 
     let cash = try await calculateCash.execute()
 
-    #expect(cash.available == Decimal(11_960))
+    #expect(cash.deposited == Decimal(15_000))
+    #expect(roundedToCents(cash.available) == Decimal(string: "6971.81"))
 }
 
-@Test func cashStartsWithTheSampleIncomeAndSubtractsEuroPurchases() async throws {
+@Test func cashStartsWithTheSampleIncomeAndSubtractsEveryPurchase() async throws {
     let depositRepository = InMemoryCashDepositRepository()
     let transactionRepository = InMemoryTransactionRepository()
     let calculateCash = CalculateCash(
         depositRepository: depositRepository,
-        searchTransactions: SearchTransactions(repository: transactionRepository)
+        searchTransactions: SearchTransactions(repository: transactionRepository),
+        exchangeRates: InMemoryExchangeRateProvider()
     )
 
     let cash = try await calculateCash.execute()
 
-    #expect(cash.available == Decimal(7_960))
+    #expect(cash.deposited == Decimal(10_000))
+    #expect(roundedToCents(cash.available) == Decimal(string: "2971.81"))
+}
+
+private func roundedToCents(_ amount: Decimal?) -> Decimal? {
+    guard var value = amount else {
+        return nil
+    }
+    var rounded = Decimal()
+    NSDecimalRound(&rounded, &value, 2, .plain)
+    return rounded
 }
