@@ -1,4 +1,5 @@
 import AppKit
+import Portfolio
 import Position
 import SwiftUI
 import Transaction

@@ -8,13 +8,13 @@ enum NewTransactionField: Hashable, Sendable {
     case currencyCode
 }
 
-struct NewTransactionInput: Sendable {
-    let operation: TransactionOperation
-    let ticker: String
-    let date: Date
-    let quantity: Decimal
-    let price: Decimal
-    let currencyCode: String
+public struct NewTransactionInput: Sendable {
+    public let operation: TransactionOperation
+    public let ticker: String
+    public let date: Date
+    public let quantity: Decimal
+    public let price: Decimal
+    public let currencyCode: String
 }
 
 struct NewTransactionForm: Equatable {

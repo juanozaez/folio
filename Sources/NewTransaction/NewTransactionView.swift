@@ -2,7 +2,7 @@ import SwiftUI
 import Transaction
 
 @MainActor
-struct NewTransactionView: View {
+public struct NewTransactionView: View {
     let onSave: @MainActor (NewTransactionInput) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -11,7 +11,11 @@ struct NewTransactionView: View {
     @State private var saveError: String?
     @State private var isSaving = false
 
-    var body: some View {
+    public init(onSave: @escaping @MainActor (NewTransactionInput) async throws -> Void) {
+        self.onSave = onSave
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Nueva transacción")
                 .font(.title3.weight(.semibold))
