@@ -1,36 +1,36 @@
 # Folio
 
-Sigue las guías de ingeniería en `.claude/guidelines/`:
+Follow the engineering guides in `.agents/guidelines/`:
 
-- `architecture.md`: módulos y dependencias.
-- `testing.md`: estrategia de pruebas.
-- `swiftui.md`: interfaz y estado.
-- `workflow.md`: desde la tarjeta/spec de Notion hasta PR, revisión y merge.
+- `architecture.md`: modules and dependencies.
+- `testing.md`: testing strategy.
+- `swiftui.md`: interface and state.
+- `workflow.md`: from the Notion card or spec to PR, review and merge.
 
-El contexto del negocio y dominio está en `.claude/context/`.
+Business and domain context lives in `.agents/context/`.
 
-Los skills viven en `.agents/skills/<nombre>/SKILL.md` (formato AgentSkills). Se cargan solos: la `description` del frontmatter decide cuándo se invocan, y sus `references/`, `scripts/` y `assets/` se leen solo bajo demanda.
+Skills live in `.agents/skills/<name>/SKILL.md` (AgentSkills format). They load on their own: the frontmatter `description` decides when they are invoked, and their `references/`, `scripts/` and `assets/` are read only on demand.
 
-Para tareas de arquitectura usa el skill `swift-architecture-skill` (`.agents/skills/swift-architecture-skill/SKILL.md`). Conserva las decisiones de Folio y adapta sus ejemplos al target macOS 14.
+For architecture tasks use the `swift-architecture-skill` (`.agents/skills/swift-architecture-skill/SKILL.md`). Keep Folio's decisions and adapt its examples to the macOS 14 target.
 
-La documentación oficial y el backlog de Folio están en [Notion](https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link).
+Official documentation and the Folio backlog are in [Notion](https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link).
 
-Toda la actividad en GitHub va en inglés: mensajes de commit, nombres de rama, títulos y cuerpo de PR e issues, y comentarios de revisión. Las notas de Notion, las specs y estas guías siguen en español.
+All GitHub activity is written in English: commit messages, branch names, PR and issue titles and bodies, and review comments. Documentation under `.agents/` is also in English. Notion notes and specs stay in Spanish.
 
-## Entorno de pruebas
+## Test environment
 
-El target `Folio` usa SwiftUI y solo compila en macOS. Los paquetes `CashDeposit`, `Transaction` y `Position` no dependen de SwiftUI, así que sus pruebas también corren en Linux.
+The `Folio` target uses SwiftUI and only builds on macOS. The `CashDeposit`, `Transaction` and `Position` packages do not depend on SwiftUI, so their tests also run on Linux.
 
-En macOS:
+On macOS:
 
 ```bash
 swift test --package-path Packages/CashDeposit
 swift test --package-path Packages/Transaction
 swift test --package-path Packages/Position
-swift build   # incluye el ejecutable SwiftUI
+swift build   # includes the SwiftUI executable
 ```
 
-En Linux (probado con Swift 6.1.2 en Debian 13, sin SwiftUI):
+On Linux (tested with Swift 6.1.2 on Debian 13, without SwiftUI):
 
 ```bash
 curl -sL -o /tmp/swift.tar.gz \
@@ -45,4 +45,4 @@ swift test --package-path Packages/Transaction
 swift test --package-path Packages/Position
 ```
 
-En Linux, `swift build` en la raíz falla con `no such module 'SwiftUI'`. Es esperado: la app se compila y se prueba en macOS, y el CI (`.github/workflows/ci.yml`) lo hace en un runner `macos-15`.
+On Linux, `swift build` at the repository root fails with `no such module 'SwiftUI'`. That is expected: the app builds and is tested on macOS, and CI (`.github/workflows/ci.yml`) does it on a `macos-15` runner.
