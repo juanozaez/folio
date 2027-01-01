@@ -12,6 +12,13 @@ final class PortfolioPresentationModel: ObservableObject {
     @Published private(set) var isLoading = false
     @Published private(set) var loadError: String?
 
+    var totals: PortfolioTotals? {
+        guard let cash else {
+            return nil
+        }
+        return PortfolioTotals(positions: positions, cash: cash)
+    }
+
     private let loadPositions: SearchPositions
     private let addTransaction: AddTransaction
     private let calculateCash: CalculateCash
