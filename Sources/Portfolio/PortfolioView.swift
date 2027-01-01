@@ -34,7 +34,9 @@ public struct PortfolioView: View {
                     header
                     sampleNotice
 
-                    if model.positions.isEmpty {
+                    if model.positions.isEmpty && !model.hasLoadedPortfolio {
+                        loadingState
+                    } else if model.positions.isEmpty {
                         emptyState
                     } else {
                         positionsSection
@@ -47,6 +49,9 @@ public struct PortfolioView: View {
         }
         .frame(minWidth: 760, minHeight: 520)
         .background(Color(nsColor: .windowBackgroundColor))
+        .task {
+            model.reload()
+        }
         .sheet(isPresented: $isPresentingNewTransaction) {
             NewTransactionView { input in
                 try await model.add(input)
@@ -141,6 +146,19 @@ public struct PortfolioView: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var loadingState: some View {
+        VStack(spacing: 12) {
+            ProgressView()
+                .controlSize(.small)
+                .accessibilityHidden(true)
+            Text("Cargando la cartera…")
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(24)
+        .accessibilityElement(children: .combine)
+    }
+
     private var emptyState: some View {
         VStack(spacing: 12) {
             Image(systemName: "chart.pie")
@@ -149,7 +167,7 @@ public struct PortfolioView: View {
                 .accessibilityHidden(true)
             Text("Todavía no hay posiciones")
                 .font(.title2.weight(.medium))
-            Text("Añade tu primera transacción o carga una cartera de ejemplo con cifras ficticias para explorar esta vista.")
+            Text("Añade tu primera transacción para empezar a seguir tu cartera.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 460)
@@ -163,20 +181,16 @@ public struct PortfolioView: View {
                 }
                 .buttonStyle(.borderedProminent)
 
-                Button {
-                    reload()
-                } label: {
-                    if model.isLoading {
-                        ProgressView()
-                            .controlSize(.small)
-                            .frame(width: 190)
-                    } else {
-                        Text("Cargar cartera de ejemplo")
+                if model.loadError != nil {
+                    Button {
+                        reload()
+                    } label: {
+                        Text("Reintentar")
                             .frame(width: 190)
                     }
+                    .disabled(model.isLoading)
                 }
             }
-            .disabled(model.isLoading)
             .padding(.top, 8)
 
             if let loadError = model.loadError {
@@ -199,7 +213,7 @@ public struct PortfolioView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Cargar ejemplo", action: reload)
+                Button("Recargar", action: reload)
                     .disabled(model.isLoading)
             }
 
@@ -256,7 +270,7 @@ public struct PortfolioView: View {
                     .strokeBorder(Color.primary.opacity(0.1))
             }
 
-            Text("Los datos de ejemplo se mantienen iguales cada vez que los cargas.")
+            Text("Los datos de ejemplo se mantienen iguales cada vez que recargas.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }

@@ -16,7 +16,7 @@ import Testing
 
     try await model.addDeposit(PortfolioMother.deposit(Decimal(3_000)))
 
-    #expect(model.cash == Cash(available: Decimal(960)))
+    #expect(model.cash == Cash(available: Decimal(10_960)))
     #expect(model.positions.count == 4)
 }
 
@@ -27,7 +27,7 @@ import Testing
     try await model.addDeposit(PortfolioMother.deposit(Decimal(3_000)))
     try await model.addDeposit(PortfolioMother.deposit(Decimal(500)))
 
-    #expect(model.cash == Cash(available: Decimal(1_460)))
+    #expect(model.cash == Cash(available: Decimal(11_460)))
 }
 
 @MainActor

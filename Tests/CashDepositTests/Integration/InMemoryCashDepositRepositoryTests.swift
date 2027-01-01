@@ -2,15 +2,15 @@ import Foundation
 import Testing
 @testable import CashDeposit
 
-@Test func inMemoryCashDepositRepositoryStartsEmpty() async throws {
+@Test func inMemoryCashDepositRepositoryStartsWithTheSampleIncome() async throws {
     let repository = InMemoryCashDepositRepository()
 
     let deposits = try await repository.search()
 
-    #expect(deposits.isEmpty)
+    #expect(deposits.map(\.amount) == [Decimal(10_000)])
 }
 
-@Test func inMemoryCashDepositRepositoryReturnsCreatedDepositsInInsertionOrder() async throws {
+@Test func inMemoryCashDepositRepositoryReturnsCreatedDepositsAfterTheSampleIncome() async throws {
     let repository = InMemoryCashDepositRepository()
     let first = try CashDepositMother.make(
         id: CashDepositID(rawValue: UUID(uuidString: "00000000-0000-0000-0000-000000000501")!),
@@ -27,7 +27,8 @@ import Testing
     try await repository.create(second)
 
     let deposits = try await repository.search()
-    #expect(deposits == [first, second])
+    #expect(deposits.count == 3)
+    #expect(Array(deposits.suffix(2)) == [first, second])
 }
 
 @Test func inMemoryCashDepositRepositoryKeepsEachInstanceDepositsSeparate() async throws {
@@ -38,5 +39,5 @@ import Testing
     try await repository.create(deposit)
 
     let otherDeposits = try await otherRepository.search()
-    #expect(otherDeposits.isEmpty)
+    #expect(!otherDeposits.contains(deposit))
 }

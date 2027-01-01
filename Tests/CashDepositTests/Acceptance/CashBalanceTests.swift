@@ -28,10 +28,10 @@ import Transaction
 
     let cash = try await calculateCash.execute()
 
-    #expect(cash.available == Decimal(1_960))
+    #expect(cash.available == Decimal(11_960))
 }
 
-@Test func cashWithNoDepositsOnlyReflectsEuroPurchases() async throws {
+@Test func cashStartsWithTheSampleIncomeAndSubtractsEuroPurchases() async throws {
     let depositRepository = InMemoryCashDepositRepository()
     let transactionRepository = InMemoryTransactionRepository()
     let calculateCash = CalculateCash(
@@ -41,5 +41,5 @@ import Transaction
 
     let cash = try await calculateCash.execute()
 
-    #expect(cash.available == Decimal(-2_040))
+    #expect(cash.available == Decimal(7_960))
 }
