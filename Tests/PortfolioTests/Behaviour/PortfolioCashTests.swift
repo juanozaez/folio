@@ -1,8 +1,10 @@
 import CashDeposit
+import ExchangeRates
 import Foundation
 import NewCashDeposit
 @testable import Portfolio
 import Position
+import StockPrices
 import Testing
 import Transaction
 
@@ -34,13 +36,31 @@ import Transaction
 }
 
 @MainActor
+@Test func positionsArriveWithTheirMarketPriceAndTheirEURValue() async throws {
+    let model = makeModel()
+
+    try await model.addDeposit(income(Decimal(3_000)))
+
+    let position = try #require(model.positions.first)
+    #expect(position.ticker == "AAPL")
+    #expect(position.currentPrice == Decimal(232.5))
+    #expect(position.currentPriceInEUR != nil)
+    #expect(position.investedInEUR != nil)
+    #expect(position.positionValueInEUR != nil)
+}
+
+@MainActor
 private func makeModel() -> PortfolioPresentationModel {
     let depositRepository = InMemoryCashDepositRepository()
     let transactionRepository = InMemoryTransactionRepository()
     let searchTransactions = SearchTransactions(repository: transactionRepository)
 
     return PortfolioPresentationModel(
-        loadPositions: SearchPositions(searchTransactions: searchTransactions),
+        loadPositions: SearchPositions(
+            searchTransactions: searchTransactions,
+            stockPrices: InMemoryStockPriceProvider(),
+            exchangeRates: InMemoryExchangeRateProvider()
+        ),
         addTransaction: AddTransaction(repository: transactionRepository),
         calculateCash: CalculateCash(
             depositRepository: depositRepository,

@@ -1,12 +1,14 @@
+import ExchangeRates
 import Foundation
 import Position
+import StockPrices
 import Testing
 import Transaction
 
 @Test func addedBuyUpdatesAnExistingPositionImmediately() async throws {
     let repository = InMemoryTransactionRepository()
     let addTransaction = AddTransaction(repository: repository)
-    let searchPositions = SearchPositions(searchTransactions: SearchTransactions(repository: repository))
+    let searchPositions = makeSearchPositions(repository: repository)
 
     try await addTransaction.execute(
         type: .buy,
@@ -28,7 +30,7 @@ import Transaction
 @Test func addedBuyForANewTickerAppearsInThePortfolio() async throws {
     let repository = InMemoryTransactionRepository()
     let addTransaction = AddTransaction(repository: repository)
-    let searchPositions = SearchPositions(searchTransactions: SearchTransactions(repository: repository))
+    let searchPositions = makeSearchPositions(repository: repository)
 
     try await addTransaction.execute(
         type: .buy,
@@ -51,7 +53,7 @@ import Transaction
     let repository = InMemoryTransactionRepository()
     let addTransaction = AddTransaction(repository: repository)
     let searchTransactions = SearchTransactions(repository: repository)
-    let searchPositions = SearchPositions(searchTransactions: searchTransactions)
+    let searchPositions = makeSearchPositions(searchTransactions: searchTransactions)
 
     try await addTransaction.execute(
         type: .sell,
@@ -67,4 +69,16 @@ import Transaction
 
     #expect(positions.map(\.quantity) == [Decimal(12), Decimal(5), Decimal(8), Decimal(3)])
     #expect(transactions.filter { $0.operation == .sell }.count == 1)
+}
+
+private func makeSearchPositions(repository: InMemoryTransactionRepository) -> SearchPositions {
+    makeSearchPositions(searchTransactions: SearchTransactions(repository: repository))
+}
+
+private func makeSearchPositions(searchTransactions: SearchTransactions) -> SearchPositions {
+    SearchPositions(
+        searchTransactions: searchTransactions,
+        stockPrices: InMemoryStockPriceProvider(),
+        exchangeRates: InMemoryExchangeRateProvider()
+    )
 }

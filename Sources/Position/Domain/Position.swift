@@ -1,3 +1,4 @@
+import ExchangeRates
 import Foundation
 import Transaction
 
@@ -9,15 +10,29 @@ public struct Position: Identifiable, Sendable {
     public let invested: Decimal
     public let currentPrice: Decimal
     public let currencyCode: String
+    public let exchangeRateToEUR: ExchangeRate?
 
     public var positionValue: Decimal {
         quantity * currentPrice
     }
 
+    public var currentPriceInEUR: Decimal? {
+        amountInEUR(currentPrice)
+    }
+
+    public var investedInEUR: Decimal? {
+        amountInEUR(invested)
+    }
+
+    public var positionValueInEUR: Decimal? {
+        amountInEUR(positionValue)
+    }
+
     public static func fromBuyTransactions(
         _ transactions: [Transaction],
         id: PositionID = PositionID(rawValue: UUID()),
-        currentPrice: Decimal? = nil
+        currentPrice: Decimal? = nil,
+        exchangeRateToEUR: ExchangeRate? = nil
     ) throws -> Position {
         guard let first = transactions.first else {
             throw PositionError.emptyTransactions
@@ -47,7 +62,8 @@ public struct Position: Identifiable, Sendable {
             purchasePrice: weightedAveragePrice,
             invested: totalInvested,
             currentPrice: currentPrice ?? weightedAveragePrice,
-            currencyCode: first.currencyCode
+            currencyCode: first.currencyCode,
+            exchangeRateToEUR: exchangeRateToEUR
         )
     }
 
@@ -57,7 +73,8 @@ public struct Position: Identifiable, Sendable {
         quantity: Decimal,
         purchasePrice: Decimal,
         currentPrice: Decimal,
-        currencyCode: String
+        currencyCode: String,
+        exchangeRateToEUR: ExchangeRate? = nil
     ) throws {
         try self.init(
             id: id,
@@ -66,7 +83,8 @@ public struct Position: Identifiable, Sendable {
             purchasePrice: purchasePrice,
             invested: quantity * purchasePrice,
             currentPrice: currentPrice,
-            currencyCode: currencyCode
+            currencyCode: currencyCode,
+            exchangeRateToEUR: exchangeRateToEUR
         )
     }
 
@@ -77,7 +95,8 @@ public struct Position: Identifiable, Sendable {
         purchasePrice: Decimal,
         invested: Decimal,
         currentPrice: Decimal,
-        currencyCode: String
+        currencyCode: String,
+        exchangeRateToEUR: ExchangeRate?
     ) throws {
         guard quantity > .zero else {
             throw PositionError.quantityMustBePositive
@@ -88,6 +107,18 @@ public struct Position: Identifiable, Sendable {
         guard currentPrice > .zero else {
             throw PositionError.currentPriceMustBePositive
         }
+        let normalizedCurrency = CurrencyCode.normalized(currencyCode)
+        guard !normalizedCurrency.isEmpty else {
+            throw PositionError.currencyCodeMustNotBeEmpty
+        }
+        if let exchangeRateToEUR {
+            guard
+                exchangeRateToEUR.base == normalizedCurrency,
+                exchangeRateToEUR.quote == CurrencyCode.eur
+            else {
+                throw PositionError.exchangeRateCurrencyMismatch
+            }
+        }
 
         self.id = id
         self.ticker = ticker
@@ -95,7 +126,15 @@ public struct Position: Identifiable, Sendable {
         self.purchasePrice = purchasePrice
         self.invested = invested
         self.currentPrice = currentPrice
-        self.currencyCode = currencyCode
+        self.currencyCode = normalizedCurrency
+        self.exchangeRateToEUR = exchangeRateToEUR
+    }
+
+    private func amountInEUR(_ amount: Decimal) -> Decimal? {
+        guard currencyCode != CurrencyCode.eur else {
+            return amount
+        }
+        return exchangeRateToEUR?.convert(amount)
     }
 }
 
@@ -111,6 +150,8 @@ public enum PositionError: Error, Equatable, Sendable {
     case quantityMustBePositive
     case purchasePriceMustBePositive
     case currentPriceMustBePositive
+    case currencyCodeMustNotBeEmpty
+    case exchangeRateCurrencyMismatch
     case emptyTransactions
     case nonBuyTransaction
     case mismatchedTicker

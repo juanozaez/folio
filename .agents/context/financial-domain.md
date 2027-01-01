@@ -1,6 +1,7 @@
 # Financial domain and persistence
 
 - Protect financial invariants in domain types and operations; do not compute amounts, quantities, dividends or returns in views.
+- Keep amounts in `Decimal` and convert them to EUR with the reference exchange rate without rounding; round only when the presentation formats the value, to two decimals.
 - Use `Decimal` for amounts and monetary calculations. Do not use `Double` for money, and do not round intermediate steps without an agreed rule.
 - Model currency and display precision explicitly. Record gross dividend, withholding and net; the net increases cash. Reinvestment is a separate purchase.
 - Do not add lot assignment or tax calculation beyond the agreed scope. Returns start from initial positions as of 1 January 2026 and from later transactions.

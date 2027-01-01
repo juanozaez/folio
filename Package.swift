@@ -8,7 +8,7 @@ let package = Package(
         .target(name: "ExchangeRates", path: "Sources/Market/ExchangeRates"),
         .target(name: "StockPrices", path: "Sources/Market/StockPrices"),
         .target(name: "Transaction"),
-        .target(name: "Position", dependencies: ["Transaction"]),
+        .target(name: "Position", dependencies: ["ExchangeRates", "StockPrices", "Transaction"]),
         .target(name: "CashDeposit", dependencies: ["Transaction"]),
         .target(name: "NewTransaction", dependencies: ["Transaction"]),
         .target(name: "NewCashDeposit", dependencies: ["CashDeposit"]),
@@ -18,7 +18,14 @@ let package = Package(
         ),
         .executableTarget(
             name: "Folio",
-            dependencies: ["CashDeposit", "Portfolio", "Position", "Transaction"]
+            dependencies: [
+                "CashDeposit",
+                "ExchangeRates",
+                "Portfolio",
+                "Position",
+                "StockPrices",
+                "Transaction",
+            ]
         ),
         .testTarget(
             name: "ExchangeRatesTests",
@@ -34,7 +41,15 @@ let package = Package(
         ),
         .testTarget(
             name: "PositionTests",
-            dependencies: ["Position", "Transaction", "TransactionTests"]
+            dependencies: [
+                "ExchangeRates",
+                "ExchangeRatesTests",
+                "Position",
+                "StockPrices",
+                "StockPricesTests",
+                "Transaction",
+                "TransactionTests",
+            ]
         ),
         .testTarget(
             name: "CashDepositTests",
@@ -49,9 +64,11 @@ let package = Package(
             dependencies: [
                 "Portfolio",
                 "CashDeposit",
+                "ExchangeRates",
                 "NewCashDeposit",
                 "NewTransaction",
                 "Position",
+                "StockPrices",
                 "Transaction",
             ]
         )
