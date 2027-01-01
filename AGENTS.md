@@ -21,7 +21,7 @@ Open every PR ready for review, never as a draft.
 
 ## Test environment
 
-The `Folio` executable and the `Portfolio`, `NewCashDeposit` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules do not depend on SwiftUI.
+The `Folio` executable and the `Portfolio`, `NewCashDeposit` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules and the `Market` shared module do not depend on SwiftUI.
 
 On macOS the whole package builds and every test runs:
 
@@ -40,6 +40,7 @@ sudo apt-get install -y binutils libc6-dev libcurl4t64 libedit2 libgcc-13-dev \
   libncurses6 libpython3.13 libsqlite3-0 libstdc++-13-dev libxml2 pkg-config tzdata zlib1g-dev
 export PATH=/opt/swift/usr/bin:$PATH
 
+swift build --target Market
 swift build --target Transaction
 swift build --target Position
 swift build --target CashDeposit

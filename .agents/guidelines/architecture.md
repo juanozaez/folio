@@ -6,8 +6,9 @@
 
 ## DDD
 
-- Keep Folio as a modular monolith: one Swift package whose targets are its modules. There are two kinds of module.
+- Keep Folio as a modular monolith: one Swift package whose targets are its modules. There are three kinds of module.
   - Aggregate modules hold the domain, the use cases, their ports and the in-memory adapters: `Sources/<Aggregate>/` (for example, `Sources/Position/`).
+  - Shared domain modules hold a business concept that several aggregates and screens consume and that no single aggregate owns: `Sources/Market/` holds the market price of a ticker, the port that supplies it and, later, the exchange rate. An aggregate may depend on a shared module; a shared module never depends on an aggregate.
   - Presentation modules hold screens that consume use cases from one or more aggregates: `Sources/<Screen>/` (for example, `Sources/Portfolio/`).
 - A presentation module may depend on several aggregates; that is its job, not a smell. An aggregate module never imports a presentation module.
 - Declare each module's dependencies in `Package.swift`. SwiftPM rejects an `import` of a target that is not declared, so the boundary is enforced by the compiler rather than by convention.
@@ -23,7 +24,7 @@
 
 ### Domain
 
-- `Sources/<Aggregate>/` contains the domain, the use cases, their ports and the aggregate's in-memory adapters; it must not depend on SwiftUI, AppKit, GRDB or external providers.
+- `Sources/<Aggregate>/` contains the domain, the use cases, their ports and the aggregate's in-memory adapters; it must not depend on SwiftUI, AppKit, GRDB or external providers. Shared modules (`Sources/Market/`) follow the same `Domain/`, `Application/` and `Infrastructure/` layout.
 - Organize each aggregate module into `Domain/`, `Application/` and `Infrastructure/` inside `Sources/<Aggregate>/`. The ports and repositories the application consumes live in `Domain/`.
 - Protect financial invariants in the domain; do not compute amounts, quantities, dividends or returns in views or adapters.
 
