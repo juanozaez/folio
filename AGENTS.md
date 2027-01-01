@@ -21,7 +21,7 @@ Open every PR ready for review, never as a draft.
 
 ## Test environment
 
-The `Folio` executable and the `Portfolio` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules do not depend on SwiftUI.
+The `Folio` executable and the `Portfolio`, `NewCashDeposit` and `NewTransaction` presentation modules use SwiftUI and only build on macOS. The `Transaction`, `Position` and `CashDeposit` aggregate modules do not depend on SwiftUI.
 
 On macOS the whole package builds and every test runs:
 

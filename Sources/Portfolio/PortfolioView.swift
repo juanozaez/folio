@@ -1,3 +1,5 @@
+import CashDeposit
+import NewCashDeposit
 import NewTransaction
 import Position
 import SwiftUI
@@ -7,12 +9,20 @@ import Transaction
 public struct PortfolioView: View {
     @StateObject private var model: PortfolioPresentationModel
     @State private var isPresentingNewTransaction = false
+    @State private var isPresentingNewDeposit = false
 
-    public init(loadPositions: SearchPositions, addTransaction: AddTransaction) {
+    public init(
+        loadPositions: SearchPositions,
+        addTransaction: AddTransaction,
+        calculateCash: CalculateCash,
+        addCashDeposit: AddCashDeposit
+    ) {
         _model = StateObject(
             wrappedValue: PortfolioPresentationModel(
                 loadPositions: loadPositions,
-                addTransaction: addTransaction
+                addTransaction: addTransaction,
+                calculateCash: calculateCash,
+                addCashDeposit: addCashDeposit
             )
         )
     }
@@ -42,6 +52,11 @@ public struct PortfolioView: View {
                 try await model.add(input)
             }
         }
+        .sheet(isPresented: $isPresentingNewDeposit) {
+            NewCashDepositView { input in
+                try await model.addDeposit(input)
+            }
+        }
     }
 
     private var header: some View {
@@ -56,13 +71,42 @@ public struct PortfolioView: View {
 
             Spacer()
 
-            Button {
-                isPresentingNewTransaction = true
-            } label: {
-                Label("Añadir transacción", systemImage: "plus")
+            cashSummary
+
+            HStack(spacing: 10) {
+                Button {
+                    isPresentingNewDeposit = true
+                } label: {
+                    Label("Añadir ingreso", systemImage: "arrow.down.circle")
+                }
+
+                Button {
+                    isPresentingNewTransaction = true
+                } label: {
+                    Label("Añadir transacción", systemImage: "plus")
+                }
+                .buttonStyle(.borderedProminent)
             }
-            .buttonStyle(.borderedProminent)
         }
+    }
+
+    private var cashSummary: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text("Cash")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            Text(cashText)
+                .font(.title3.weight(.semibold))
+                .monospacedDigit()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var cashText: String {
+        guard let cash = model.cash else {
+            return "—"
+        }
+        return formatAmount(cash.available, currencyCode: Cash.currencyCode)
     }
 
     private var sampleNotice: some View {
