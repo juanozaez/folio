@@ -2,14 +2,13 @@ import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
 #endif
-import Market
 
 struct YahooHTTPReply: Sendable {
     let statusCode: Int
     let body: Data
 }
 
-struct YahooMarketPriceProvider: MarketPriceProvider {
+struct YahooStockPriceProvider: StockPriceProvider {
     private static let host = "query1.finance.yahoo.com"
     private static let userAgent = "Folio/1.0 (macOS)"
 
@@ -33,33 +32,33 @@ struct YahooMarketPriceProvider: MarketPriceProvider {
         self.transport = transport
     }
 
-    func currentPrice(forTicker ticker: String) async throws -> MarketPrice {
+    func currentPrice(forTicker ticker: String) async throws -> StockPrice {
         guard let symbol = YahooSymbol(ticker: ticker) else {
-            throw MarketPriceError.priceNotAvailable(ticker: ticker)
+            throw StockPriceError.priceNotAvailable(ticker: ticker)
         }
         let body = try await quoteBody(for: symbol, ticker: ticker)
-        return try YahooChartQuote.marketPrice(from: body, ticker: ticker)
+        return try YahooChartQuote.stockPrice(from: body, ticker: ticker)
     }
 
     private func quoteBody(for symbol: YahooSymbol, ticker: String) async throws -> Data {
         guard let url = quoteURL(for: symbol) else {
-            throw MarketPriceError.providerUnavailable(ticker: ticker)
+            throw StockPriceError.providerUnavailable(ticker: ticker)
         }
 
         let reply: YahooHTTPReply
         do {
             reply = try await transport(url)
         } catch {
-            throw MarketPriceError.providerUnavailable(ticker: ticker)
+            throw StockPriceError.providerUnavailable(ticker: ticker)
         }
 
         switch reply.statusCode {
         case 200..<300:
             return reply.body
         case 404:
-            throw MarketPriceError.priceNotAvailable(ticker: ticker)
+            throw StockPriceError.priceNotAvailable(ticker: ticker)
         default:
-            throw MarketPriceError.providerUnavailable(ticker: ticker)
+            throw StockPriceError.providerUnavailable(ticker: ticker)
         }
     }
 

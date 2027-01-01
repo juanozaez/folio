@@ -5,7 +5,8 @@ let package = Package(
     name: "Folio",
     platforms: [.macOS(.v14)],
     targets: [
-        .target(name: "Market"),
+        .target(name: "ExchangeRates", path: "Sources/Market/ExchangeRates"),
+        .target(name: "StockPrices", path: "Sources/Market/StockPrices"),
         .target(name: "Transaction"),
         .target(name: "Position", dependencies: ["Transaction"]),
         .target(name: "CashDeposit", dependencies: ["Transaction"]),
@@ -17,11 +18,15 @@ let package = Package(
         ),
         .executableTarget(
             name: "Folio",
-            dependencies: ["CashDeposit", "Market", "Portfolio", "Position", "Transaction"]
+            dependencies: ["CashDeposit", "Portfolio", "Position", "Transaction"]
         ),
         .testTarget(
-            name: "MarketTests",
-            dependencies: ["Market"]
+            name: "ExchangeRatesTests",
+            dependencies: ["ExchangeRates"]
+        ),
+        .testTarget(
+            name: "StockPricesTests",
+            dependencies: ["StockPrices"]
         ),
         .testTarget(
             name: "TransactionTests",
