@@ -1,10 +1,10 @@
 import Foundation
 
-public struct EURReferenceRates: Equatable, Sendable {
-    public let publishedOn: Date
+struct EURReferenceRates: Equatable, Sendable {
+    let publishedOn: Date
     private let unitsPerEUR: [String: Decimal]
 
-    public init(publishedOn: Date, unitsPerEUR: [String: Decimal]) throws {
+    init(publishedOn: Date, unitsPerEUR: [String: Decimal]) throws {
         var normalized: [String: Decimal] = [:]
         for (currency, rate) in unitsPerEUR {
             let code = CurrencyCodes.normalized(currency)
@@ -21,7 +21,7 @@ public struct EURReferenceRates: Equatable, Sendable {
         self.unitsPerEUR = normalized
     }
 
-    public func rate(from base: String, to quote: String) throws -> ExchangeRate {
+    func rate(from base: String, to quote: String) throws -> ExchangeRate {
         let normalizedBase = CurrencyCodes.normalized(base)
         let normalizedQuote = CurrencyCodes.normalized(quote)
         guard !normalizedBase.isEmpty, !normalizedQuote.isEmpty else {
