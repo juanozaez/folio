@@ -60,53 +60,67 @@ public struct PortfolioView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Cartera")
-                    .font(.largeTitle.weight(.semibold))
-                Text("Una vista de tus posiciones")
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .combine)
-
-            Spacer()
-
-            cashSummary
-
-            HStack(spacing: 10) {
-                Button {
-                    isPresentingNewDeposit = true
-                } label: {
-                    Label("Añadir ingreso", systemImage: "arrow.down.circle")
+        VStack(alignment: .leading, spacing: 20) {
+            HStack(alignment: .top, spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Cartera")
+                        .font(.largeTitle.weight(.semibold))
+                    Text("Una vista de tus posiciones")
+                        .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .combine)
 
-                Button {
-                    isPresentingNewTransaction = true
-                } label: {
-                    Label("Añadir transacción", systemImage: "plus")
+                Spacer(minLength: 16)
+
+                HStack(spacing: 10) {
+                    Button {
+                        isPresentingNewDeposit = true
+                    } label: {
+                        Label("Añadir ingreso", systemImage: "arrow.down.circle")
+                    }
+
+                    Button {
+                        isPresentingNewTransaction = true
+                    } label: {
+                        Label("Añadir transacción", systemImage: "plus")
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
-                .buttonStyle(.borderedProminent)
             }
+
+            totalsBar
         }
     }
 
-    private var cashSummary: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text("Cash")
+    private var totalsBar: some View {
+        HStack(alignment: .top, spacing: 20) {
+            totalSummary("Invertido", amount: model.totals?.investedInEUR)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Divider()
+            totalSummary("Cash", amount: model.totals?.cashInEUR)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Divider()
+            totalSummary("Valor", amount: model.totals?.valueInEUR)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(16)
+        .background(.background, in: RoundedRectangle(cornerRadius: 10))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(Color.primary.opacity(0.1))
+        }
+    }
+
+    private func totalSummary(_ title: String, amount: Decimal?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
                 .font(.callout)
                 .foregroundStyle(.secondary)
-            Text(cashText)
+            Text(formatAmount(amount, currencyCode: Cash.currencyCode))
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
         }
         .accessibilityElement(children: .combine)
-    }
-
-    private var cashText: String {
-        guard let cash = model.cash else {
-            return "—"
-        }
-        return formatAmount(cash.available, currencyCode: Cash.currencyCode)
     }
 
     private var sampleNotice: some View {
