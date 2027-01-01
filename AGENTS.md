@@ -47,3 +47,5 @@ swift build --target CashDeposit
 ```
 
 On Linux, `swift test` and `swift build` at the repository root fail with `no such module 'SwiftUI'`. SwiftPM builds every target in the package, so the SwiftUI modules block the whole build. That is expected: the full suite and the app build on macOS, and CI (`.github/workflows/ci.yml`) does it on a `macos-15` runner. On Linux you can only check that the aggregate modules compile.
+
+A module that does not import SwiftUI can still be verified with its tests: copy it together with its test target into a scratch package outside the repository and run `swift test` there. `Market` is one of them today. Keep the scratch package out of the repository.

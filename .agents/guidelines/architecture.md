@@ -24,7 +24,7 @@
 
 ### Domain
 
-- `Sources/<Aggregate>/` contains the domain, the use cases, their ports and the aggregate's in-memory adapters; it must not depend on SwiftUI, AppKit, GRDB or external providers. Shared modules (`Sources/Market/`) follow the same `Domain/`, `Application/` and `Infrastructure/` layout.
+- `Sources/<Aggregate>/` contains the domain, the use cases, their ports and the aggregate's in-memory adapters; it must not depend on SwiftUI, AppKit, GRDB or external providers. Shared modules (`Sources/Market/`) follow the same `Domain/`, `Application/` and `Infrastructure/` layout, and the same rule applies to their `Domain/` and `Application/`: only the adapter layer talks to an external provider.
 - Organize each aggregate module into `Domain/`, `Application/` and `Infrastructure/` inside `Sources/<Aggregate>/`. The ports and repositories the application consumes live in `Domain/`.
 - Protect financial invariants in the domain; do not compute amounts, quantities, dividends or returns in views or adapters.
 
@@ -36,7 +36,8 @@
 
 ### Infrastructure
 
-- `Sources/Folio/Infrastructure/` contains adapters for GRDB/SQLite, CSV import and the price provider and cache.
+- `Sources/Folio/Infrastructure/` contains the adapters the app owns: GRDB/SQLite and CSV import.
+- `Sources/Market/Infrastructure/` contains the market data adapters: the price client and, later, the exchange rate client and the price cache. A shared module keeps its adapters in its own `Infrastructure/`; its `Domain/` and `Application/` never import them.
 - Adapters implement the aggregate modules' ports and translate between Folio's language and storage formats or external providers.
 - If an external provider has concepts incompatible with Folio, translate them in the adapter and do not propagate them into the domain.
 - GRDB is a detail of the persistence adapter; that adapter owns versioned, incremental migrations.
