@@ -9,7 +9,7 @@
 
 1. **Define (`TODO`):** start from the feature page in Notion with a goal and verifiable acceptance criteria. The technical spec in `Notes/Folio/Specs/<slug>.md` is **optional** (only for the financial domain, SQLite schema or migrations, or complex new flows). If a business or UI rule is missing, ask Juanlu before implementing.
 2. **Branch and code (`DOING`):** create a normal branch from `main` (`feature/<slug>`, `fix/<slug>`, `chore/<slug>`); use worktrees only for parallel work. Never commit or merge directly into `main`, and never discard pre-existing local changes. Follow `architecture.md`, `testing.md`, `swiftui.md` and `.agents/context/financial-domain.md`.
-3. **PR:** run the tests of the affected packages or targets and review the diff. Open a **normal PR** (no Draft PR) filling in `.github/pull_request_template.md`. Rebase only on conflict or when the branch is old. You may group small tasks of the same feature into a single PR.
+3. **PR:** run the tests of the affected packages or targets and review the diff. Open a **normal PR** filling in `.github/pull_request_template.md`, ready for review from the start: never open it as a draft, and if one is created as a draft by mistake, mark it ready before asking for review. Rebase only on conflict or when the branch is old. You may group small tasks of the same feature into a single PR.
 4. **Merge (`DONE`):** if it touches finance or GRDB migrations, do a quick QA pass first. With explicit approval and green checks, squash merge and mark the note and its checklist as `DONE`.
 
 ## Language

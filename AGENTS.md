@@ -17,6 +17,8 @@ Official documentation and the Folio backlog are in [Notion](https://app.notion.
 
 All GitHub activity is written in English: commit messages, branch names, PR and issue titles and bodies, and review comments. Documentation under `.agents/` is also in English. Notion notes and specs stay in Spanish.
 
+Open every PR ready for review, never as a draft.
+
 ## Test environment
 
 The `Folio` target uses SwiftUI and only builds on macOS. The `CashDeposit`, `Transaction` and `Position` packages do not depend on SwiftUI, so their tests also run on Linux.
