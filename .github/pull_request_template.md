@@ -1,17 +1,20 @@
-<!-- Title: type(scope): summary — feat, fix, chore, docs -->
+## Description
 
-## What changes
+<!-- Provide a clear summary of what this PR does and why. -->
 
-<!-- What problem this solves and which modules, packages or targets it touches. -->
+## Type of Change
 
-## How it was tested
+- [ ] New feature
+- [ ] Bug fix
+- [ ] Refactoring (no functional changes)
+- [ ] Documentation update
+- [ ] Infrastructure / CI/CD
+- [ ] Performance improvement
 
-<!-- Commands run and their result. If something was not verified, say so and why. -->
+## Changes Made
 
-## Notes for review
+<!-- List the specific changes. Be precise. -->
 
-<!-- Decisions, trade-offs and what was deliberately left out. -->
-
-## Links
-
-<!-- Notion card, spec under Notes/Folio/Specs/<slug>.md, or issue. -->
+-
+-
+-
