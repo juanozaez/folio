@@ -10,6 +10,7 @@
 - [ ] Documentation update
 - [ ] Infrastructure / CI/CD
 - [ ] Performance improvement
+- [ ] AI harness
 
 ## Changes Made
 
