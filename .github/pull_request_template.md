@@ -1,31 +1,21 @@
-## Referencias
+## Description
 
-- Página de Notion: https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link
-- Spec:
-- Tarea técnica:
+<!-- Provide a clear summary of what this PR does and why. -->
 
-## Cambio
+## Type of Change
 
-<!-- Qué cambia y por qué; resume el comportamiento observable. -->
+- [ ] New feature
+- [ ] Bug fix
+- [ ] Refactoring (no functional changes)
+- [ ] Documentation update
+- [ ] Infrastructure / CI/CD
+- [ ] Performance improvement
+- [ ] AI harness
 
-## Criterios de aceptación
+## Changes Made
 
-- [ ]
+<!-- List the specific changes. Be precise. -->
 
-## Verificación
-
-- [ ] Pruebas afectadas ejecutadas
-- [ ] Suite aplicable ejecutada
-- [ ] Formato/lint (si está configurado)
-- [ ] Diff revisado frente a la spec
-
-Comandos y resultados:
-
-## Riesgos y límites
-
-- No verificado / razón:
-- Migraciones o impacto en datos:
-
-## Interfaz
-
-<!-- Añade capturas/previews si cambia UI; elimina esta sección si no aplica. -->
+-
+-
+-
