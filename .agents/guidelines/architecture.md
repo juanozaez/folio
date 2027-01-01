@@ -8,7 +8,7 @@
 
 - Keep Folio as a modular monolith: one Swift package whose targets are its modules. There are three kinds of module.
   - Aggregate modules hold the domain, the use cases, their ports and the in-memory adapters: `Sources/<Aggregate>/` (for example, `Sources/Position/`).
-  - Shared domain modules hold a business concept that several aggregates and screens consume and that no single aggregate owns: `Sources/Market/StockPrice/` holds the market price of a ticker and the port that supplies it, and `Sources/Market/ExchangeRates/` holds the exchange rate of a currency pair and its port. A shared module never depends on another shared module or on an aggregate; an aggregate or the app may depend on them.
+  - Shared domain modules hold a business concept that several aggregates and screens consume and that no single aggregate owns: `Sources/Market/StockPrices/` holds the stock price of a ticker and the port that supplies it, and `Sources/Market/ExchangeRates/` holds the exchange rate of a currency pair and its port. A shared module never depends on another shared module or on an aggregate; an aggregate or the app may depend on them.
   - Presentation modules hold screens that consume use cases from one or more aggregates: `Sources/<Screen>/` (for example, `Sources/Portfolio/`).
 - A presentation module may depend on several aggregates; that is its job, not a smell. An aggregate module never imports a presentation module.
 - Declare each module's dependencies in `Package.swift`. SwiftPM rejects an `import` of a target that is not declared, so the boundary is enforced by the compiler rather than by convention.
@@ -24,7 +24,7 @@
 
 ### Domain
 
-- `Sources/<Aggregate>/` contains the domain, the use cases, their ports and the aggregate's in-memory adapters; it must not depend on SwiftUI, AppKit, GRDB or external providers. Shared modules (`Sources/Market/StockPrice/`, `Sources/Market/ExchangeRates/`) follow the same `Domain/`, `Application/` and `Infrastructure/` layout, and the same rule applies to their `Domain/` and `Application/`: only the adapter layer talks to an external provider.
+- `Sources/<Aggregate>/` contains the domain, the use cases, their ports and the aggregate's in-memory adapters; it must not depend on SwiftUI, AppKit, GRDB or external providers. Shared modules (`Sources/Market/StockPrices/`, `Sources/Market/ExchangeRates/`) follow the same `Domain/`, `Application/` and `Infrastructure/` layout, and the same rule applies to their `Domain/` and `Application/`: only the adapter layer talks to an external provider.
 - Organize each aggregate module into `Domain/`, `Application/` and `Infrastructure/` inside `Sources/<Aggregate>/`. The ports and repositories the application consumes live in `Domain/`.
 - Protect financial invariants in the domain; do not compute amounts, quantities, dividends or returns in views or adapters.
 
@@ -37,7 +37,7 @@
 ### Infrastructure
 
 - `Sources/Folio/Infrastructure/` contains the adapters the app owns: GRDB/SQLite and CSV import.
-- Each market module keeps its own adapters: `Sources/Market/StockPrice/Infrastructure/` holds the price client and `Sources/Market/ExchangeRates/Infrastructure/` the exchange rate client and, later, the rate cache. A shared module keeps its adapters in its own `Infrastructure/`; its `Domain/` and `Application/` never import them.
+- Each market module keeps its own adapters: `Sources/Market/StockPrices/Infrastructure/` holds the price client and `Sources/Market/ExchangeRates/Infrastructure/` the exchange rate client and, later, the rate cache. A shared module keeps its adapters in its own `Infrastructure/`; its `Domain/` and `Application/` never import them.
 - Adapters implement the aggregate modules' ports and translate between Folio's language and storage formats or external providers.
 - If an external provider has concepts incompatible with Folio, translate them in the adapter and do not propagate them into the domain.
 - GRDB is a detail of the persistence adapter; that adapter owns versioned, incremental migrations.

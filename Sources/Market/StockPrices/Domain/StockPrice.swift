@@ -1,16 +1,16 @@
 import Foundation
 
-public struct MarketPrice: Equatable, Sendable {
+public struct StockPrice: Equatable, Sendable {
     public let price: Decimal
     public let currencyCode: String
 
     public init(price: Decimal, currencyCode: String) throws {
         guard price > .zero else {
-            throw MarketPriceError.priceMustBePositive
+            throw StockPriceError.priceMustBePositive
         }
         let normalizedCurrency = currencyCode.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !normalizedCurrency.isEmpty else {
-            throw MarketPriceError.currencyCodeMustNotBeEmpty
+            throw StockPriceError.currencyCodeMustNotBeEmpty
         }
 
         self.price = price
@@ -18,7 +18,7 @@ public struct MarketPrice: Equatable, Sendable {
     }
 }
 
-public enum MarketPriceError: Error, Equatable, Sendable {
+public enum StockPriceError: Error, Equatable, Sendable {
     case priceMustBePositive
     case currencyCodeMustNotBeEmpty
     case priceNotAvailable(ticker: String)

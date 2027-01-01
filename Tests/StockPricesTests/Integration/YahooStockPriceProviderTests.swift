@@ -1,10 +1,10 @@
 import Foundation
 import Testing
-@testable import StockPrice
+@testable import StockPrices
 
 @Test func yahooProviderReturnsTheQuotedPriceInTheQuotedCurrency() async throws {
     let (provider, _) = providerQuerying(
-        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(marketPrice: "640.12"))
+        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(stockPrice: "640.12"))
     )
 
     let price = try await provider.currentPrice(forTicker: "AMS:ASML")
@@ -15,7 +15,7 @@ import Testing
 
 @Test func yahooProviderAsksForTheDailyChartOfTheResolvedSymbol() async throws {
     let (provider, transport) = providerQuerying(
-        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(marketPrice: "640.12"))
+        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(stockPrice: "640.12"))
     )
 
     _ = try await provider.currentPrice(forTicker: "AMS:ASML")
@@ -38,7 +38,7 @@ import Testing
 
     for (ticker, symbol) in cases {
         let (provider, transport) = providerQuerying(
-            with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(marketPrice: "10.00"))
+            with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(stockPrice: "10.00"))
         )
 
         _ = try await provider.currentPrice(forTicker: ticker)
@@ -47,7 +47,7 @@ import Testing
     }
 }
 
-@Test func yahooProviderFallsBackToTheLastCloseWhenTheMarketPriceIsMissing() async throws {
+@Test func yahooProviderFallsBackToTheLastCloseWhenTheStockPriceIsMissing() async throws {
     let (provider, _) = providerQuerying(
         with: .reply(
             statusCode: 200,
@@ -63,10 +63,10 @@ import Testing
 
 @Test func yahooProviderReportsAnUnknownVenueAsAnUnavailablePrice() async {
     let (provider, _) = providerQuerying(
-        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(marketPrice: "10.00"))
+        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(stockPrice: "10.00"))
     )
 
-    await #expect(throws: MarketPriceError.priceNotAvailable(ticker: "XYZ:ASML")) {
+    await #expect(throws: StockPriceError.priceNotAvailable(ticker: "XYZ:ASML")) {
         try await provider.currentPrice(forTicker: "XYZ:ASML")
     }
 }
@@ -76,7 +76,7 @@ import Testing
         with: .reply(statusCode: 200, body: YahooQuoteFixtures.delistedSymbol)
     )
 
-    await #expect(throws: MarketPriceError.priceNotAvailable(ticker: "AMS:OLD")) {
+    await #expect(throws: StockPriceError.priceNotAvailable(ticker: "AMS:OLD")) {
         try await provider.currentPrice(forTicker: "AMS:OLD")
     }
 }
@@ -86,7 +86,7 @@ import Testing
         with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(currency: "EUR", closes: ["null"]))
     )
 
-    await #expect(throws: MarketPriceError.priceNotAvailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.priceNotAvailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
@@ -96,7 +96,7 @@ import Testing
         with: .reply(statusCode: 429, body: YahooQuoteFixtures.throttled)
     )
 
-    await #expect(throws: MarketPriceError.providerUnavailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.providerUnavailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
@@ -104,7 +104,7 @@ import Testing
 @Test func yahooProviderReportsAServerErrorAsAProviderFailure() async {
     let (provider, _) = providerQuerying(with: .reply(statusCode: 503, body: Data()))
 
-    await #expect(throws: MarketPriceError.providerUnavailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.providerUnavailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
@@ -112,7 +112,7 @@ import Testing
 @Test func yahooProviderReportsAMissingSymbolAsAnUnavailablePrice() async {
     let (provider, _) = providerQuerying(with: .reply(statusCode: 404, body: Data()))
 
-    await #expect(throws: MarketPriceError.priceNotAvailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.priceNotAvailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
@@ -120,17 +120,17 @@ import Testing
 @Test func yahooProviderReportsANetworkFailureAsAProviderFailure() async {
     let (provider, _) = providerQuerying(with: .networkFailure)
 
-    await #expect(throws: MarketPriceError.providerUnavailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.providerUnavailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
 
 @Test func yahooProviderReportsAResponseWithoutCurrencyAsAProviderFailure() async {
     let (provider, _) = providerQuerying(
-        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(currency: nil, marketPrice: "640.12"))
+        with: .reply(statusCode: 200, body: YahooQuoteFixtures.quote(currency: nil, stockPrice: "640.12"))
     )
 
-    await #expect(throws: MarketPriceError.providerUnavailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.providerUnavailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
@@ -140,16 +140,16 @@ import Testing
         with: .reply(statusCode: 200, body: YahooQuoteFixtures.throttled)
     )
 
-    await #expect(throws: MarketPriceError.providerUnavailable(ticker: "AMS:ASML")) {
+    await #expect(throws: StockPriceError.providerUnavailable(ticker: "AMS:ASML")) {
         try await provider.currentPrice(forTicker: "AMS:ASML")
     }
 }
 
 private func providerQuerying(
     with outcome: RecordingPriceTransport.Outcome
-) -> (YahooMarketPriceProvider, RecordingPriceTransport) {
+) -> (YahooStockPriceProvider, RecordingPriceTransport) {
     let transport = RecordingPriceTransport(outcome: outcome)
-    return (YahooMarketPriceProvider(transport: transport.transport()), transport)
+    return (YahooStockPriceProvider(transport: transport.transport()), transport)
 }
 
 private func decimal(_ value: String) -> Decimal {

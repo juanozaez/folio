@@ -4,11 +4,11 @@ enum YahooQuoteFixtures {
     static func quote(
         symbol: String = "ASML.AS",
         currency: String? = "EUR",
-        marketPrice: String? = nil,
+        stockPrice: String? = nil,
         closes: [String?] = []
     ) -> Data {
         let currencyField = currency.map { "\"currency\": \"\($0)\"," } ?? ""
-        let priceField = marketPrice.map { "\"regularMarketPrice\": \($0)," } ?? ""
+        let priceField = stockPrice.map { "\"regularMarketPrice\": \($0)," } ?? ""
         let closeField = closes.map { $0 ?? "null" }.joined(separator: ", ")
 
         let json = """

@@ -1,5 +1,5 @@
 import Foundation
-@testable import StockPrice
+@testable import StockPrices
 
 struct PriceTransportFailure: Error, Equatable {}
 

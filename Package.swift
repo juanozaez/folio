@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "ExchangeRates", path: "Sources/Market/ExchangeRates"),
-        .target(name: "StockPrice", path: "Sources/Market/StockPrice"),
+        .target(name: "StockPrices", path: "Sources/Market/StockPrices"),
         .target(name: "Transaction"),
         .target(name: "Position", dependencies: ["Transaction"]),
         .target(name: "CashDeposit", dependencies: ["Transaction"]),
@@ -25,8 +25,8 @@ let package = Package(
             dependencies: ["ExchangeRates"]
         ),
         .testTarget(
-            name: "StockPriceTests",
-            dependencies: ["StockPrice"]
+            name: "StockPricesTests",
+            dependencies: ["StockPrices"]
         ),
         .testTarget(
             name: "TransactionTests",

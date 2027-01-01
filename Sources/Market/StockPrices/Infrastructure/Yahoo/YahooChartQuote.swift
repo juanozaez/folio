@@ -19,8 +19,8 @@ struct YahooChartQuote: Decodable {
         }
 
         var quotedPrice: Decimal? {
-            if let marketPrice = meta?.regularMarketPrice, marketPrice > .zero {
-                return marketPrice
+            if let stockPrice = meta?.regularMarketPrice, stockPrice > .zero {
+                return stockPrice
             }
             guard let lastClose = indicators?.quote?.first?.close?.compactMap({ $0 }).last,
                   lastClose > .zero
@@ -46,23 +46,23 @@ struct YahooChartQuote: Decodable {
 
     let chart: Chart
 
-    static func marketPrice(from data: Data, ticker: String) throws -> MarketPrice {
+    static func stockPrice(from data: Data, ticker: String) throws -> StockPrice {
         let quote: YahooChartQuote
         do {
             quote = try JSONDecoder().decode(YahooChartQuote.self, from: data)
         } catch {
-            throw MarketPriceError.providerUnavailable(ticker: ticker)
+            throw StockPriceError.providerUnavailable(ticker: ticker)
         }
 
         guard let listing = quote.chart.result?.first else {
-            throw MarketPriceError.priceNotAvailable(ticker: ticker)
+            throw StockPriceError.priceNotAvailable(ticker: ticker)
         }
         guard let currency = listing.quotedCurrency else {
-            throw MarketPriceError.providerUnavailable(ticker: ticker)
+            throw StockPriceError.providerUnavailable(ticker: ticker)
         }
         guard let price = listing.quotedPrice else {
-            throw MarketPriceError.priceNotAvailable(ticker: ticker)
+            throw StockPriceError.priceNotAvailable(ticker: ticker)
         }
-        return try MarketPrice(price: price, currencyCode: currency)
+        return try StockPrice(price: price, currencyCode: currency)
     }
 }

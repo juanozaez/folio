@@ -1,9 +1,9 @@
 import Foundation
-import StockPrice
+import StockPrices
 import Testing
 
 @Test func inMemoryProviderQuotesTheSampleTickersWithoutNetwork() async throws {
-    let provider = InMemoryMarketPriceProvider()
+    let provider = InMemoryStockPriceProvider()
 
     let aapl = try await provider.currentPrice(forTicker: "AAPL")
     let asml = try await provider.currentPrice(forTicker: "ASML")
@@ -15,9 +15,9 @@ import Testing
 }
 
 @Test func inMemoryProviderReportsAnUnknownTickerAsUnavailable() async {
-    let provider = InMemoryMarketPriceProvider()
+    let provider = InMemoryStockPriceProvider()
 
-    await #expect(throws: MarketPriceError.priceNotAvailable(ticker: "TSLA")) {
+    await #expect(throws: StockPriceError.priceNotAvailable(ticker: "TSLA")) {
         try await provider.currentPrice(forTicker: "TSLA")
     }
 }
