@@ -1,7 +1,16 @@
 ---
 name: swift-architecture-skill
-description: Swift iOS architecture guidance and playbooks for MVVM, MVI, TCA, Clean Architecture, VIPER, MVP, Coordinator, and Reactive patterns. Use when designing, implementing, refactoring, or reviewing the architecture of a SwiftUI or UIKit feature, module, or codebase.
+description: Swift architecture guidance and playbooks for MVVM, MVI, TCA, Clean Architecture, VIPER, MVP, Coordinator, and Reactive patterns. Use when designing, implementing, refactoring, or reviewing the architecture of a SwiftUI feature, module, or codebase. En Folio aplícala al target macOS 14 y a los paquetes CashDeposit, Transaction y Position.
 license: MIT
+triggers:
+  - arquitectura
+  - patrón de arquitectura
+  - mvvm
+  - mvi
+  - tca
+  - viper
+  - clean architecture
+  - coordinator
 ---
 
 # Swift Architecture Skill

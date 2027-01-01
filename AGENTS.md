@@ -9,7 +9,9 @@ Sigue las guías de ingeniería en `.claude/guidelines/`:
 
 El contexto del negocio y dominio está en `.claude/context/`.
 
-Para tareas de arquitectura, consulta `.claude/skills/swift-architecture-skill/SKILL.md` como referencia bajo demanda. Conserva las decisiones de Folio y adapta sus ejemplos al target macOS 14.
+Los skills viven en `.agents/skills/<nombre>/SKILL.md` (formato AgentSkills). Se cargan solos: la `description` del frontmatter decide cuándo se invocan, y sus `references/`, `scripts/` y `assets/` se leen solo bajo demanda.
+
+Para tareas de arquitectura usa el skill `swift-architecture-skill` (`.agents/skills/swift-architecture-skill/SKILL.md`). Conserva las decisiones de Folio y adapta sus ejemplos al target macOS 14.
 
 La documentación oficial y el backlog de Folio están en [Notion](https://app.notion.com/p/Folio-44713d64c8a180b3b5b4c4cc964b219e?source=copy_link).
 
