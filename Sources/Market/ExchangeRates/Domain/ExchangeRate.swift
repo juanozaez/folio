@@ -7,8 +7,8 @@ public struct ExchangeRate: Equatable, Sendable {
     public let publishedOn: Date
 
     public init(base: String, quote: String, rate: Decimal, publishedOn: Date) throws {
-        let normalizedBase = CurrencyCodes.normalized(base)
-        let normalizedQuote = CurrencyCodes.normalized(quote)
+        let normalizedBase = CurrencyCode.normalized(base)
+        let normalizedQuote = CurrencyCode.normalized(quote)
         guard !normalizedBase.isEmpty, !normalizedQuote.isEmpty else {
             throw ExchangeRateError.currencyCodeMustNotBeEmpty
         }

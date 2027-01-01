@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import ExchangeRates
 
-@Test func exchangeRateNormalizesTheCurrencyCodes() throws {
+@Test func exchangeRateNormalizesTheCurrencyCode() throws {
     let rate = try ExchangeRate(
         base: " usd ",
         quote: "eur",

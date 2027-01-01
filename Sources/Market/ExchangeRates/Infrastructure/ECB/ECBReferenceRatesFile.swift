@@ -26,7 +26,7 @@ enum ECBReferenceRatesFile {
             guard row.count > max(currencyColumn, periodColumn, valueColumn) else {
                 throw ExchangeRateError.providerUnavailable
             }
-            let currency = CurrencyCodes.normalized(row[currencyColumn])
+            let currency = CurrencyCode.normalized(row[currencyColumn])
             guard
                 !currency.isEmpty,
                 let rate = decimal(row[valueColumn]),

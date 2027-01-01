@@ -7,7 +7,7 @@ struct EURReferenceRates: Equatable, Sendable {
     init(publishedOn: Date, unitsPerEUR: [String: Decimal]) throws {
         var normalized: [String: Decimal] = [:]
         for (currency, rate) in unitsPerEUR {
-            let code = CurrencyCodes.normalized(currency)
+            let code = CurrencyCode.normalized(currency)
             guard !code.isEmpty else {
                 throw ExchangeRateError.currencyCodeMustNotBeEmpty
             }
@@ -22,8 +22,8 @@ struct EURReferenceRates: Equatable, Sendable {
     }
 
     func rate(from base: String, to quote: String) throws -> ExchangeRate {
-        let normalizedBase = CurrencyCodes.normalized(base)
-        let normalizedQuote = CurrencyCodes.normalized(quote)
+        let normalizedBase = CurrencyCode.normalized(base)
+        let normalizedQuote = CurrencyCode.normalized(quote)
         guard !normalizedBase.isEmpty, !normalizedQuote.isEmpty else {
             throw ExchangeRateError.currencyCodeMustNotBeEmpty
         }
@@ -46,6 +46,6 @@ struct EURReferenceRates: Equatable, Sendable {
     }
 
     private func units(of currency: String) -> Decimal? {
-        currency == CurrencyCodes.eur ? 1 : unitsPerEUR[currency]
+        currency == CurrencyCode.eur ? 1 : unitsPerEUR[currency]
     }
 }

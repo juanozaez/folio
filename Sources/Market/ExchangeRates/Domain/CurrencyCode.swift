@@ -1,6 +1,6 @@
 import Foundation
 
-enum CurrencyCodes {
+enum CurrencyCode {
     static let eur = "EUR"
 
     static func normalized(_ code: String) -> String {
