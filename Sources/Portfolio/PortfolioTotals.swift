@@ -3,20 +3,21 @@ import Foundation
 import Position
 
 struct PortfolioTotals: Equatable, Sendable {
-    let investedInEUR: Decimal?
-    let cashInEUR: Decimal
+    let investedInEUR: Decimal
+    let cashInEUR: Decimal?
     let valueInEUR: Decimal?
 
     init(positions: [Position], cash: Cash) {
-        self.investedInEUR = Self.total(of: positions.map(\.investedInEUR))
+        self.investedInEUR = cash.deposited
         self.cashInEUR = cash.available
-        self.valueInEUR = Self.total(of: positions.map(\.positionValueInEUR))
+        self.valueInEUR = Self.value(of: positions, plus: cash.available)
     }
 
-    private static func total(of amountsInEUR: [Decimal?]) -> Decimal? {
-        guard amountsInEUR.allSatisfy({ $0 != nil }) else {
+    private static func value(of positions: [Position], plus cashInEUR: Decimal?) -> Decimal? {
+        let valueInEUR = positions.map(\.positionValueInEUR)
+        guard let cashInEUR, valueInEUR.allSatisfy({ $0 != nil }) else {
             return nil
         }
-        return amountsInEUR.compactMap { $0 }.reduce(Decimal.zero, +)
+        return valueInEUR.compactMap { $0 }.reduce(cashInEUR, +)
     }
 }

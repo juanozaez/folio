@@ -13,17 +13,19 @@ enum PortfolioMother {
         let depositRepository = InMemoryCashDepositRepository()
         let transactionRepository = InMemoryTransactionRepository()
         let searchTransactions = SearchTransactions(repository: transactionRepository)
+        let exchangeRates = InMemoryExchangeRateProvider()
 
         return PortfolioPresentationModel(
             loadPositions: SearchPositions(
                 searchTransactions: searchTransactions,
                 stockPrices: InMemoryStockPriceProvider(),
-                exchangeRates: InMemoryExchangeRateProvider()
+                exchangeRates: exchangeRates
             ),
             addTransaction: AddTransaction(repository: transactionRepository),
             calculateCash: CalculateCash(
                 depositRepository: depositRepository,
-                searchTransactions: searchTransactions
+                searchTransactions: searchTransactions,
+                exchangeRates: exchangeRates
             ),
             addCashDeposit: AddCashDeposit(repository: depositRepository)
         )
