@@ -1,9 +1,9 @@
 import Foundation
-@testable import Market
+@testable import ExchangeRates
 
-struct PriceTransportFailure: Error, Equatable {}
+struct HTTPSenderFailure: Error, Equatable {}
 
-final class RecordingPriceTransport: @unchecked Sendable {
+final class RecordingHTTPSender: @unchecked Sendable {
     enum Outcome: Sendable {
         case reply(statusCode: Int, body: Data)
         case networkFailure
@@ -21,18 +21,18 @@ final class RecordingPriceTransport: @unchecked Sendable {
         lock.withLock { urls }
     }
 
-    func send(_ url: URL) async throws -> YahooHTTPReply {
+    func send(_ url: URL) async throws -> ECBHTTPReply {
         lock.withLock { urls.append(url) }
 
         switch outcome {
         case let .reply(statusCode, body):
-            return YahooHTTPReply(statusCode: statusCode, body: body)
+            return ECBHTTPReply(statusCode: statusCode, body: body)
         case .networkFailure:
-            throw PriceTransportFailure()
+            throw HTTPSenderFailure()
         }
     }
 
-    func transport() -> @Sendable (URL) async throws -> YahooHTTPReply {
+    func sender() -> @Sendable (URL) async throws -> ECBHTTPReply {
         { url in try await self.send(url) }
     }
 }
