@@ -3,7 +3,7 @@ import CashDeposit
 import ExchangeRates
 import Portfolio
 import Position
-import StockPrices
+import Stock
 import SwiftUI
 import Transaction
 
@@ -24,7 +24,7 @@ struct FolioApp: App {
         addTransaction = AddTransaction(repository: transactionRepository)
         searchPositions = SearchPositions(
             searchTransactions: searchTransactions,
-            stockPrices: InMemoryStockPriceProvider(),
+            stocks: CompositeStockProvider(prices: InMemoryStockPriceProvider()),
             exchangeRates: exchangeRates
         )
         calculateCash = CalculateCash(

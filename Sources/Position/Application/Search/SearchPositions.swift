@@ -1,20 +1,20 @@
 import ExchangeRates
 import Foundation
-import StockPrices
+import Stock
 import Transaction
 
 public struct SearchPositions: Sendable {
     private let searchTransactions: SearchTransactions
-    private let stockPrices: any StockPriceProvider
+    private let stocks: any StockProvider
     private let exchangeRatesToEUR: ExchangeRatesToEUR
 
     public init(
         searchTransactions: SearchTransactions,
-        stockPrices: any StockPriceProvider,
+        stocks: any StockProvider,
         exchangeRates: any ExchangeRateProvider
     ) {
         self.searchTransactions = searchTransactions
-        self.stockPrices = stockPrices
+        self.stocks = stocks
         self.exchangeRatesToEUR = ExchangeRatesToEUR(provider: exchangeRates)
     }
 
@@ -35,35 +35,37 @@ public struct SearchPositions: Sendable {
             return []
         }
 
-        let quotes = try await quotes(forTickers: groupOrder.map(\.ticker))
+        let stocks = try await resolveStocks(forTickers: groupOrder.map(\.ticker))
         let rates = try await exchangeRatesToEUR.rates(for: groupOrder.map(\.currencyCode))
 
         return try groupOrder.map { key in
-            try Position.fromBuyTransactions(
+            let stock = try stocks[key.ticker] ?? Stock(ticker: key.ticker, name: key.ticker)
+            return try Position.fromBuyTransactions(
                 groups[key] ?? [],
-                currentPrice: marketPrice(for: key, in: quotes),
+                stock: stock,
+                currentPrice: marketPrice(for: key, of: stock),
                 exchangeRateToEUR: rates[CurrencyCode.normalized(key.currencyCode)]
             )
         }
     }
 
-    private func marketPrice(for key: PositionKey, in quotes: [String: StockPrice]) -> Decimal? {
+    private func marketPrice(for key: PositionKey, of stock: Stock) -> Decimal? {
         guard
-            let quote = quotes[key.ticker],
-            CurrencyCode.normalized(quote.currencyCode) == CurrencyCode.normalized(key.currencyCode)
+            let price = stock.price,
+            CurrencyCode.normalized(price.currencyCode) == CurrencyCode.normalized(key.currencyCode)
         else {
             return nil
         }
-        return quote.price
+        return price.price
     }
 
-    private func quotes(forTickers tickers: [String]) async throws -> [String: StockPrice] {
-        let stockPrices = self.stockPrices
-        return try await withThrowingTaskGroup(of: (String, StockPrice?).self) { group in
+    private func resolveStocks(forTickers tickers: [String]) async throws -> [String: Stock] {
+        let stocks = self.stocks
+        return try await withThrowingTaskGroup(of: (String, Stock?).self) { group in
             for ticker in Set(tickers) {
                 group.addTask {
                     do {
-                        return (ticker, try await stockPrices.currentPrice(forTicker: ticker))
+                        return (ticker, try await stocks.stock(forTicker: ticker))
                     } catch {
                         try Task.checkCancellation()
                         return (ticker, nil)
@@ -71,13 +73,13 @@ public struct SearchPositions: Sendable {
                 }
             }
 
-            var quotes: [String: StockPrice] = [:]
-            for try await (ticker, quote) in group {
-                if let quote {
-                    quotes[ticker] = quote
+            var resolved: [String: Stock] = [:]
+            for try await (ticker, stock) in group {
+                if let stock {
+                    resolved[ticker] = stock
                 }
             }
-            return quotes
+            return resolved
         }
     }
 }

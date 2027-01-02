@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StockPrices
+@testable import Stock
 
 @Test func yahooProviderReturnsTheQuotedPriceInTheQuotedCurrency() async throws {
     let (provider, _) = providerQuerying(
@@ -147,9 +147,9 @@ import Testing
 
 private func providerQuerying(
     with outcome: RecordingPriceTransport.Outcome
-) -> (YahooStockPriceProvider, RecordingPriceTransport) {
+) -> (YahooPriceProvider, RecordingPriceTransport) {
     let transport = RecordingPriceTransport(outcome: outcome)
-    return (YahooStockPriceProvider(transport: transport.transport()), transport)
+    return (YahooPriceProvider(transport: transport.transport()), transport)
 }
 
 private func decimal(_ value: String) -> Decimal {

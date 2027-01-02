@@ -1,16 +1,21 @@
 import ExchangeRates
 import Foundation
+import Stock
 import Transaction
 
 public struct Position: Identifiable, Sendable {
     public let id: PositionID
-    public let ticker: String
+    public let stock: Stock
     public let quantity: Decimal
     public let purchasePrice: Decimal
     public let invested: Decimal
     public let currentPrice: Decimal
     public let currencyCode: String
     public let exchangeRateToEUR: ExchangeRate?
+
+    public var ticker: String {
+        stock.ticker
+    }
 
     public var positionValue: Decimal {
         quantity * currentPrice
@@ -31,6 +36,7 @@ public struct Position: Identifiable, Sendable {
     public static func fromBuyTransactions(
         _ transactions: [Transaction],
         id: PositionID = PositionID(rawValue: UUID()),
+        stock: Stock? = nil,
         currentPrice: Decimal? = nil,
         exchangeRateToEUR: ExchangeRate? = nil
     ) throws -> Position {
@@ -54,10 +60,17 @@ public struct Position: Identifiable, Sendable {
             totalInvested += transaction.totalAmount
         }
 
+        let resolvedStock: Stock
+        if let stock {
+            resolvedStock = stock
+        } else {
+            resolvedStock = try Stock(ticker: first.ticker, name: first.ticker)
+        }
+
         let weightedAveragePrice = totalInvested / totalQuantity
         return try Position(
             id: id,
-            ticker: first.ticker,
+            stock: resolvedStock,
             quantity: totalQuantity,
             purchasePrice: weightedAveragePrice,
             invested: totalInvested,
@@ -69,7 +82,7 @@ public struct Position: Identifiable, Sendable {
 
     public init(
         id: PositionID,
-        ticker: String,
+        stock: Stock,
         quantity: Decimal,
         purchasePrice: Decimal,
         currentPrice: Decimal,
@@ -78,7 +91,7 @@ public struct Position: Identifiable, Sendable {
     ) throws {
         try self.init(
             id: id,
-            ticker: ticker,
+            stock: stock,
             quantity: quantity,
             purchasePrice: purchasePrice,
             invested: quantity * purchasePrice,
@@ -90,7 +103,7 @@ public struct Position: Identifiable, Sendable {
 
     private init(
         id: PositionID,
-        ticker: String,
+        stock: Stock,
         quantity: Decimal,
         purchasePrice: Decimal,
         invested: Decimal,
@@ -121,7 +134,7 @@ public struct Position: Identifiable, Sendable {
         }
 
         self.id = id
-        self.ticker = ticker
+        self.stock = stock
         self.quantity = quantity
         self.purchasePrice = purchasePrice
         self.invested = invested

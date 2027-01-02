@@ -1,7 +1,7 @@
 import ExchangeRates
 import Foundation
 import Position
-import StockPrices
+import Stock
 import Testing
 import Transaction
 import TransactionTests
@@ -120,7 +120,7 @@ import TransactionTests
         #expect(throws: PositionError.quantityMustBePositive) {
             try Position(
                 id: positionID("00000000-0000-0000-0000-000000000099"),
-                ticker: "TEST",
+                stock: Stock(ticker: "TEST", name: "TEST"),
                 quantity: quantity,
                 purchasePrice: decimal("10.00"),
                 currentPrice: decimal("11.00"),
@@ -141,7 +141,7 @@ import TransactionTests
         #expect(throws: PositionError.purchasePriceMustBePositive) {
             try Position(
                 id: positionID("00000000-0000-0000-0000-000000000099"),
-                ticker: "TEST",
+                stock: Stock(ticker: "TEST", name: "TEST"),
                 quantity: Decimal(1),
                 purchasePrice: purchasePrice,
                 currentPrice: decimal("11.00"),
@@ -156,7 +156,7 @@ import TransactionTests
         #expect(throws: PositionError.currentPriceMustBePositive) {
             try Position(
                 id: positionID("00000000-0000-0000-0000-000000000099"),
-                ticker: "TEST",
+                stock: Stock(ticker: "TEST", name: "TEST"),
                 quantity: Decimal(1),
                 purchasePrice: decimal("10.00"),
                 currentPrice: currentPrice,
@@ -183,7 +183,7 @@ private func positionID(_ value: String) -> PositionID {
 private func makeSearchPositions(_ searchTransactions: SearchTransactions) -> SearchPositions {
     SearchPositions(
         searchTransactions: searchTransactions,
-        stockPrices: InMemoryStockPriceProvider(),
+        stocks: CompositeStockProvider(prices: InMemoryStockPriceProvider()),
         exchangeRates: InMemoryExchangeRateProvider()
     )
 }

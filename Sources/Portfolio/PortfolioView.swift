@@ -263,7 +263,7 @@ public struct PortfolioView: View {
     private func positionRow(_ summary: PositionSummary) -> some View {
         HStack(spacing: 12) {
             HStack(spacing: 10) {
-                companyIcon(for: summary.ticker)
+                CompanyLogo(logoURL: summary.logoURL, ticker: summary.ticker)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary.ticker)
                         .fontWeight(.semibold)
@@ -336,15 +336,6 @@ public struct PortfolioView: View {
 
     private func performanceColor(_ performance: Performance) -> Color {
         performance.isGain ? .green : .red
-    }
-
-    private func companyIcon(for ticker: String) -> some View {
-        Text(String(ticker.prefix(2)))
-            .font(.caption.weight(.bold))
-            .foregroundStyle(.secondary)
-            .frame(width: 30, height: 30)
-            .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-            .accessibilityHidden(true)
     }
 
     private func columnHeader(_ title: String, alignment: HorizontalAlignment) -> some View {

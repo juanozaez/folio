@@ -5,6 +5,7 @@ struct PositionSummary: Identifiable, Equatable, Sendable {
     let id: PositionID
     let ticker: String
     let companyName: String
+    let logoURL: URL?
     let quantity: Decimal
     let price: Decimal
     let currencyCode: String
@@ -16,7 +17,8 @@ struct PositionSummary: Identifiable, Equatable, Sendable {
     init(_ position: Position) {
         id = position.id
         ticker = position.ticker
-        companyName = CompanyDirectory.name(forTicker: position.ticker)
+        companyName = position.stock.name
+        logoURL = position.stock.logoURL
         quantity = position.quantity
         price = position.currentPrice
         currencyCode = position.currencyCode

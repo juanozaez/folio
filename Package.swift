@@ -6,9 +6,13 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .target(name: "ExchangeRates", path: "Sources/Market/ExchangeRates"),
-        .target(name: "StockPrices", path: "Sources/Market/StockPrices"),
+        .target(
+            name: "Stock",
+            path: "Sources/Market/Stock",
+            resources: [.copy("Resources/StockLogos")]
+        ),
         .target(name: "Transaction"),
-        .target(name: "Position", dependencies: ["ExchangeRates", "StockPrices", "Transaction"]),
+        .target(name: "Position", dependencies: ["ExchangeRates", "Stock", "Transaction"]),
         .target(name: "CashDeposit", dependencies: ["ExchangeRates", "Transaction"]),
         .target(name: "NewTransaction", dependencies: ["Transaction"]),
         .target(name: "NewCashDeposit", dependencies: ["CashDeposit"]),
@@ -23,7 +27,7 @@ let package = Package(
                 "ExchangeRates",
                 "Portfolio",
                 "Position",
-                "StockPrices",
+                "Stock",
                 "Transaction",
             ]
         ),
@@ -32,8 +36,8 @@ let package = Package(
             dependencies: ["ExchangeRates"]
         ),
         .testTarget(
-            name: "StockPricesTests",
-            dependencies: ["StockPrices"]
+            name: "StockTests",
+            dependencies: ["Stock"]
         ),
         .testTarget(
             name: "TransactionTests",
@@ -45,8 +49,8 @@ let package = Package(
                 "ExchangeRates",
                 "ExchangeRatesTests",
                 "Position",
-                "StockPrices",
-                "StockPricesTests",
+                "Stock",
+                "StockTests",
                 "Transaction",
                 "TransactionTests",
             ]
@@ -68,7 +72,7 @@ let package = Package(
                 "NewCashDeposit",
                 "NewTransaction",
                 "Position",
-                "StockPrices",
+                "Stock",
                 "Transaction",
             ]
         )

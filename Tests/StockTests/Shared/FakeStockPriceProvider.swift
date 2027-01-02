@@ -1,4 +1,4 @@
-import StockPrices
+import Stock
 
 public actor FakeStockPriceProvider: StockPriceProvider {
     private let prices: [String: StockPrice]

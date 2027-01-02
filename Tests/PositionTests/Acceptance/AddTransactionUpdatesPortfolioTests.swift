@@ -1,7 +1,7 @@
 import ExchangeRates
 import Foundation
 import Position
-import StockPrices
+import Stock
 import Testing
 import Transaction
 
@@ -78,7 +78,7 @@ private func makeSearchPositions(repository: InMemoryTransactionRepository) -> S
 private func makeSearchPositions(searchTransactions: SearchTransactions) -> SearchPositions {
     SearchPositions(
         searchTransactions: searchTransactions,
-        stockPrices: InMemoryStockPriceProvider(),
+        stocks: CompositeStockProvider(prices: InMemoryStockPriceProvider()),
         exchangeRates: InMemoryExchangeRateProvider()
     )
 }

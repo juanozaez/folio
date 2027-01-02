@@ -1,6 +1,7 @@
 import ExchangeRates
 import Foundation
 import Position
+import Stock
 import Testing
 import Transaction
 import TransactionTests
@@ -8,7 +9,7 @@ import TransactionTests
 @Test func positionConvertsItsAmountsToEURWithTheExchangeRate() throws {
     let position = try Position(
         id: positionID("00000000-0000-0000-0000-000000000098"),
-        ticker: "AAPL",
+        stock: Stock(ticker: "AAPL", name: "AAPL"),
         quantity: Decimal(10),
         purchasePrice: decimal("100.00"),
         currentPrice: decimal("12.00"),
@@ -24,7 +25,7 @@ import TransactionTests
 @Test func positionInEURNeedsNoExchangeRate() throws {
     let position = try Position(
         id: positionID("00000000-0000-0000-0000-000000000098"),
-        ticker: "ASML",
+        stock: Stock(ticker: "ASML", name: "ASML"),
         quantity: Decimal(5),
         purchasePrice: decimal("660.00"),
         currentPrice: decimal("640.00"),
@@ -68,7 +69,7 @@ import TransactionTests
     #expect(throws: PositionError.exchangeRateCurrencyMismatch) {
         try Position(
             id: positionID("00000000-0000-0000-0000-000000000098"),
-            ticker: "AAPL",
+            stock: Stock(ticker: "AAPL", name: "AAPL"),
             quantity: Decimal(1),
             purchasePrice: decimal("100.00"),
             currentPrice: decimal("120.00"),
@@ -84,7 +85,7 @@ import TransactionTests
     #expect(throws: PositionError.exchangeRateCurrencyMismatch) {
         try Position(
             id: positionID("00000000-0000-0000-0000-000000000098"),
-            ticker: "AAPL",
+            stock: Stock(ticker: "AAPL", name: "AAPL"),
             quantity: Decimal(1),
             purchasePrice: decimal("100.00"),
             currentPrice: decimal("120.00"),
@@ -98,7 +99,7 @@ import TransactionTests
     #expect(throws: PositionError.currencyCodeMustNotBeEmpty) {
         try Position(
             id: positionID("00000000-0000-0000-0000-000000000098"),
-            ticker: "AAPL",
+            stock: Stock(ticker: "AAPL", name: "AAPL"),
             quantity: Decimal(1),
             purchasePrice: decimal("100.00"),
             currentPrice: decimal("120.00"),
@@ -110,7 +111,7 @@ import TransactionTests
 @Test func positionNormalizesItsCurrencyCode() throws {
     let position = try Position(
         id: positionID("00000000-0000-0000-0000-000000000098"),
-        ticker: "AAPL",
+        stock: Stock(ticker: "AAPL", name: "AAPL"),
         quantity: Decimal(1),
         purchasePrice: decimal("100.00"),
         currentPrice: decimal("120.00"),

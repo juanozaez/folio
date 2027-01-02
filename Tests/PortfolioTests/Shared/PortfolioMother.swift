@@ -4,7 +4,7 @@ import Foundation
 import NewCashDeposit
 @testable import Portfolio
 import Position
-import StockPrices
+import Stock
 import Transaction
 
 @MainActor
@@ -18,7 +18,7 @@ enum PortfolioMother {
         return PortfolioPresentationModel(
             loadPositions: SearchPositions(
                 searchTransactions: searchTransactions,
-                stockPrices: InMemoryStockPriceProvider(),
+                stocks: CompositeStockProvider(prices: InMemoryStockPriceProvider()),
                 exchangeRates: exchangeRates
             ),
             addTransaction: AddTransaction(repository: transactionRepository),

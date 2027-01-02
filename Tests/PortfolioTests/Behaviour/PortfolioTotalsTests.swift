@@ -3,6 +3,7 @@ import ExchangeRates
 import Foundation
 import Position
 @testable import Portfolio
+import Stock
 import Testing
 
 @Test func totalsTakeTheDepositedAmountAsTheInvestedTotal() throws {
@@ -127,7 +128,7 @@ private func position(
     }
     return try Position(
         id: PositionID(rawValue: uuid),
-        ticker: "AAPL",
+        stock: Stock(ticker: "AAPL", name: "AAPL"),
         quantity: quantity,
         purchasePrice: purchasePrice,
         currentPrice: currentPrice,
