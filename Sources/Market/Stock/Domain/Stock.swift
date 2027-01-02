@@ -4,8 +4,9 @@ public struct Stock: Equatable, Sendable {
     public let ticker: String
     public let name: String
     public let logoURL: URL?
+    public let price: StockPrice?
 
-    public init(ticker: String, name: String, logoURL: URL? = nil) throws {
+    public init(ticker: String, name: String, logoURL: URL? = nil, price: StockPrice? = nil) throws {
         let normalizedTicker = Self.normalizedTicker(ticker)
         guard !normalizedTicker.isEmpty else {
             throw StockError.tickerMustNotBeEmpty
@@ -18,6 +19,7 @@ public struct Stock: Equatable, Sendable {
         self.ticker = normalizedTicker
         self.name = normalizedName
         self.logoURL = logoURL
+        self.price = price
     }
 
     static func normalizedTicker(_ ticker: String) -> String {

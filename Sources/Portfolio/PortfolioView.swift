@@ -2,7 +2,6 @@ import CashDeposit
 import NewCashDeposit
 import NewTransaction
 import Position
-import Stock
 import SwiftUI
 import Transaction
 
@@ -16,16 +15,14 @@ public struct PortfolioView: View {
         loadPositions: SearchPositions,
         addTransaction: AddTransaction,
         calculateCash: CalculateCash,
-        addCashDeposit: AddCashDeposit,
-        stocks: any StockCatalog
+        addCashDeposit: AddCashDeposit
     ) {
         _model = StateObject(
             wrappedValue: PortfolioPresentationModel(
                 loadPositions: loadPositions,
                 addTransaction: addTransaction,
                 calculateCash: calculateCash,
-                addCashDeposit: addCashDeposit,
-                stocks: stocks
+                addCashDeposit: addCashDeposit
             )
         )
     }

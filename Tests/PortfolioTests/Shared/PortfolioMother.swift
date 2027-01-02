@@ -18,7 +18,7 @@ enum PortfolioMother {
         return PortfolioPresentationModel(
             loadPositions: SearchPositions(
                 searchTransactions: searchTransactions,
-                stockPrices: InMemoryStockPriceProvider(),
+                stocks: CompositeStockProvider(prices: InMemoryStockPriceProvider()),
                 exchangeRates: exchangeRates
             ),
             addTransaction: AddTransaction(repository: transactionRepository),
@@ -27,8 +27,7 @@ enum PortfolioMother {
                 searchTransactions: searchTransactions,
                 exchangeRates: exchangeRates
             ),
-            addCashDeposit: AddCashDeposit(repository: depositRepository),
-            stocks: InMemoryStockCatalog()
+            addCashDeposit: AddCashDeposit(repository: depositRepository)
         )
     }
 

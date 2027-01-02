@@ -19,7 +19,7 @@ import TransactionTests
     ]
     let searchPositions = SearchPositions(
         searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: buys)),
-        stockPrices: FakeStockPriceProvider(
+        stocks: FakeStockProvider(
             prices: ["AAPL": try StockPrice(price: decimal("150.00"), currencyCode: "USD")]
         ),
         exchangeRates: FakeExchangeRateProvider(rates: [(base: "USD", quote: "EUR", rate: decimal("0.5"))])
@@ -44,7 +44,7 @@ import TransactionTests
     ]
     let searchPositions = SearchPositions(
         searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: buys)),
-        stockPrices: FakeStockPriceProvider(),
+        stocks: FakeStockProvider(),
         exchangeRates: FakeExchangeRateProvider(rates: [(base: "USD", quote: "EUR", rate: decimal("0.5"))])
     )
 
@@ -67,7 +67,7 @@ import TransactionTests
     ]
     let searchPositions = SearchPositions(
         searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: buys)),
-        stockPrices: FakeStockPriceProvider(
+        stocks: FakeStockProvider(
             prices: ["AAPL": try StockPrice(price: decimal("150.00"), currencyCode: "USD")]
         ),
         exchangeRates: FakeExchangeRateProvider()
@@ -85,7 +85,7 @@ import TransactionTests
     let buys = try TransactionMother.asmlBuysAtDifferentPrices()
     let searchPositions = SearchPositions(
         searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: buys)),
-        stockPrices: FakeStockPriceProvider(
+        stocks: FakeStockProvider(
             prices: ["ASML": try StockPrice(price: decimal("640.00"), currencyCode: "EUR")]
         ),
         exchangeRates: FakeExchangeRateProvider()
@@ -110,7 +110,7 @@ import TransactionTests
     ]
     let searchPositions = SearchPositions(
         searchTransactions: SearchTransactions(repository: FakeTransactionRepository(transactions: buys)),
-        stockPrices: FakeStockPriceProvider(
+        stocks: FakeStockProvider(
             prices: ["ASML": try StockPrice(price: decimal("640.00"), currencyCode: "EUR")]
         ),
         exchangeRates: FakeExchangeRateProvider(rates: [(base: "USD", quote: "EUR", rate: decimal("0.5"))])

@@ -24,7 +24,7 @@ struct FolioApp: App {
         addTransaction = AddTransaction(repository: transactionRepository)
         searchPositions = SearchPositions(
             searchTransactions: searchTransactions,
-            stockPrices: InMemoryStockPriceProvider(),
+            stocks: CompositeStockProvider(prices: InMemoryStockPriceProvider()),
             exchangeRates: exchangeRates
         )
         calculateCash = CalculateCash(
@@ -41,8 +41,7 @@ struct FolioApp: App {
                 loadPositions: searchPositions,
                 addTransaction: addTransaction,
                 calculateCash: calculateCash,
-                addCashDeposit: addCashDeposit,
-                stocks: InMemoryStockCatalog()
+                addCashDeposit: addCashDeposit
             )
         }
     }

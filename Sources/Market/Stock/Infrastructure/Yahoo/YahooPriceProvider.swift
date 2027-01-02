@@ -8,7 +8,7 @@ struct YahooHTTPReply: Sendable {
     let body: Data
 }
 
-struct YahooStockPriceProvider: StockPriceProvider {
+struct YahooPriceProvider: StockPriceProvider {
     private static let host = "query1.finance.yahoo.com"
     private static let userAgent = "Folio/1.0 (macOS)"
 

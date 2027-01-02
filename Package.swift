@@ -18,7 +18,7 @@ let package = Package(
         .target(name: "NewCashDeposit", dependencies: ["CashDeposit"]),
         .target(
             name: "Portfolio",
-            dependencies: ["CashDeposit", "NewCashDeposit", "NewTransaction", "Position", "Stock", "Transaction"]
+            dependencies: ["CashDeposit", "NewCashDeposit", "NewTransaction", "Position", "Transaction"]
         ),
         .executableTarget(
             name: "Folio",

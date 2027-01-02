@@ -1,5 +1,6 @@
 import Foundation
 import Position
+import Stock
 
 public final class PositionMother {
     private init() {}
@@ -7,7 +8,7 @@ public final class PositionMother {
     public static func testPosition() throws -> Position {
         try Position(
             id: positionID("00000000-0000-0000-0000-000000000099"),
-            ticker: "TEST",
+            stock: Stock(ticker: "TEST", name: "TEST"),
             quantity: decimal("1.25"),
             purchasePrice: decimal("10.00"),
             currentPrice: decimal("11.00"),

@@ -1,6 +1,5 @@
 import Foundation
 import Position
-import Stock
 
 struct PositionSummary: Identifiable, Equatable, Sendable {
     let id: PositionID
@@ -15,11 +14,11 @@ struct PositionSummary: Identifiable, Equatable, Sendable {
     let valueInEUR: Decimal?
     let performance: Performance?
 
-    init(_ position: Position, stock: Stock?) {
+    init(_ position: Position) {
         id = position.id
         ticker = position.ticker
-        companyName = stock?.name ?? position.ticker
-        logoURL = stock?.logoURL
+        companyName = position.stock.name
+        logoURL = position.stock.logoURL
         quantity = position.quantity
         price = position.currentPrice
         currencyCode = position.currencyCode

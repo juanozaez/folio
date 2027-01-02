@@ -63,12 +63,11 @@ import Testing
             purchasePrice: Decimal(100),
             currentPrice: Decimal(120),
             currencyCode: "EUR"
-        ),
-        stock: InMemoryStockCatalog().stock(forTicker: "AAPL")
+        )
     )
 
     #expect(summary.ticker == "AAPL")
-    #expect(summary.companyName == "Apple Inc.")
+    #expect(summary.companyName == "AAPL")
     #expect(summary.quantity == Decimal(5))
     #expect(summary.price == Decimal(120))
     #expect(summary.priceInEUR == Decimal(120))
@@ -86,29 +85,30 @@ import Testing
             purchasePrice: Decimal(100),
             currentPrice: Decimal(120),
             currencyCode: "USD"
-        ),
-        stock: InMemoryStockCatalog().stock(forTicker: "MSFT")
+        )
     )
 
-    #expect(summary.companyName == "Microsoft Corp.")
+    #expect(summary.companyName == "MSFT")
     #expect(summary.priceInEUR == nil)
     #expect(summary.performance == nil)
 }
 
-@Test func aSummaryOfATickerOutsideTheCatalogKeepsItsTicker() throws {
+@Test func summaryTakesTheNameAndTheLogoFromTheStock() throws {
+    let logoURL = URL(fileURLWithPath: "/tmp/logo.png")
     let summary = PositionSummary(
         try position(
-            ticker: "FOL",
+            ticker: "AAPL",
+            name: "Apple Inc.",
+            logoURL: logoURL,
             quantity: Decimal(1),
             purchasePrice: Decimal(10),
             currentPrice: Decimal(10),
             currencyCode: "EUR"
-        ),
-        stock: InMemoryStockCatalog().stock(forTicker: "FOL")
+        )
     )
 
-    #expect(summary.companyName == "FOL")
-    #expect(summary.logoURL == nil)
+    #expect(summary.companyName == "Apple Inc.")
+    #expect(summary.logoURL == logoURL)
 }
 
 @MainActor
@@ -123,6 +123,8 @@ import Testing
 
 private func position(
     ticker: String,
+    name: String? = nil,
+    logoURL: URL? = nil,
     quantity: Decimal,
     purchasePrice: Decimal,
     currentPrice: Decimal,
@@ -130,7 +132,7 @@ private func position(
 ) throws -> Position {
     try Position(
         id: PositionID(rawValue: UUID()),
-        ticker: ticker,
+        stock: try Stock(ticker: ticker, name: name ?? ticker, logoURL: logoURL),
         quantity: quantity,
         purchasePrice: purchasePrice,
         currentPrice: currentPrice,
