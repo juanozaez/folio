@@ -11,8 +11,9 @@ Every file is a `128 x 128` opaque canvas, drawn at the size of the row icon and
 clipped to a circle. The proportions live in the file, not in the SwiftUI layout, so
 all the logos weigh the same in the list:
 
-- The block is white when the mark is dark, and the brand colour with the reversed
-  mark when that reads better (`ASML`, white on `#233485`).
+- The block is white when the mark is dark, and the brand colour with the contrast
+  colour of the brand when that reads better (`ASML` white on `#233485`, `NVDA` black
+  on `#76B900`).
 - A mark up to `1.5:1` is scaled so its longest side is `88` px, which keeps its
   corners inside the inscribed circle.
 - A wider mark, such as a wordmark, is scaled so its width is `112` px.
@@ -35,4 +36,4 @@ mark itself.
 | `AAPL.png` | [Apple logo black.svg](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg) | Public domain | White |
 | `ASML.png` | [ASML Logo.svg](https://commons.wikimedia.org/wiki/File:ASML_Logo.svg) | Public domain | `#233485`, reversed mark |
 | `MSFT.png` | [Microsoft logo.svg](https://commons.wikimedia.org/wiki/File:Microsoft_logo.svg) | Public domain | White |
-| `NVDA.png` | [Nvidia logo.svg](https://commons.wikimedia.org/wiki/File:Nvidia_logo.svg) | Public domain | White |
+| `NVDA.png` | [Nvidia logo.svg](https://commons.wikimedia.org/wiki/File:Nvidia_logo.svg) | Public domain | `#76B900` |
