@@ -11,22 +11,18 @@ struct CompanyLogo: View {
                 Image(nsImage: image)
                     .resizable()
                     .scaledToFit()
-                    .background(.white, in: shape)
-                    .overlay { shape.strokeBorder(Color.primary.opacity(0.12)) }
+                    .clipShape(Circle())
+                    .overlay { Circle().strokeBorder(Color.primary.opacity(0.12)) }
             } else {
                 Text(String(ticker.prefix(2)))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color.primary.opacity(0.08), in: shape)
+                    .background(Color.primary.opacity(0.08), in: Circle())
             }
         }
         .frame(width: 30, height: 30)
         .accessibilityHidden(true)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 8)
     }
 }
 
