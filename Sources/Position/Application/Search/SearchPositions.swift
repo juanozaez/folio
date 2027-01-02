@@ -1,6 +1,6 @@
 import ExchangeRates
 import Foundation
-import StockPrices
+import Stock
 import Transaction
 
 public struct SearchPositions: Sendable {

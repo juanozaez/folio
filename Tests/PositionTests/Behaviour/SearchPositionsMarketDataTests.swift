@@ -2,8 +2,8 @@ import ExchangeRates
 import ExchangeRatesTests
 import Foundation
 import Position
-import StockPrices
-import StockPricesTests
+import Stock
+import StockTests
 import Testing
 import Transaction
 import TransactionTests

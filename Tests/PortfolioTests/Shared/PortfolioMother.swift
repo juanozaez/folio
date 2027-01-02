@@ -4,7 +4,7 @@ import Foundation
 import NewCashDeposit
 @testable import Portfolio
 import Position
-import StockPrices
+import Stock
 import Transaction
 
 @MainActor
@@ -27,7 +27,8 @@ enum PortfolioMother {
                 searchTransactions: searchTransactions,
                 exchangeRates: exchangeRates
             ),
-            addCashDeposit: AddCashDeposit(repository: depositRepository)
+            addCashDeposit: AddCashDeposit(repository: depositRepository),
+            stocks: InMemoryStockCatalog()
         )
     }
 

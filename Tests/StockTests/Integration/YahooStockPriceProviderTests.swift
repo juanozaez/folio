@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import StockPrices
+@testable import Stock
 
 @Test func yahooProviderReturnsTheQuotedPriceInTheQuotedCurrency() async throws {
     let (provider, _) = providerQuerying(

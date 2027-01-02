@@ -1,7 +1,7 @@
-# Company logos
+# Stock logos
 
-Thumbnails of the marks that identify each company in the portfolio list. They are
-included only to identify the security. The marks remain the property of their
+Thumbnails of the mark that identifies each stock in the catalog. They are included
+only to identify the security. The marks remain the property of their
 respective owners, and their presence here does not imply any sponsorship,
 affiliation or endorsement.
 

@@ -3,7 +3,7 @@ import CashDeposit
 import ExchangeRates
 import Portfolio
 import Position
-import StockPrices
+import Stock
 import SwiftUI
 import Transaction
 
@@ -41,7 +41,8 @@ struct FolioApp: App {
                 loadPositions: searchPositions,
                 addTransaction: addTransaction,
                 calculateCash: calculateCash,
-                addCashDeposit: addCashDeposit
+                addCashDeposit: addCashDeposit,
+                stocks: InMemoryStockCatalog()
             )
         }
     }

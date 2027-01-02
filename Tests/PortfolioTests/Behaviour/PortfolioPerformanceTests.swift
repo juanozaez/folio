@@ -2,6 +2,7 @@ import CashDeposit
 import Foundation
 import Position
 @testable import Portfolio
+import Stock
 import Testing
 
 @Test func performanceIsTheGainOfTheValueOverTheInvestedAmount() {
@@ -62,7 +63,8 @@ import Testing
             purchasePrice: Decimal(100),
             currentPrice: Decimal(120),
             currencyCode: "EUR"
-        )
+        ),
+        stock: InMemoryStockCatalog().stock(forTicker: "AAPL")
     )
 
     #expect(summary.ticker == "AAPL")
@@ -84,7 +86,8 @@ import Testing
             purchasePrice: Decimal(100),
             currentPrice: Decimal(120),
             currencyCode: "USD"
-        )
+        ),
+        stock: InMemoryStockCatalog().stock(forTicker: "MSFT")
     )
 
     #expect(summary.companyName == "Microsoft Corp.")
@@ -92,9 +95,20 @@ import Testing
     #expect(summary.performance == nil)
 }
 
-@Test func tickersOutsideTheDirectoryKeepTheirName() {
-    #expect(CompanyDirectory.name(forTicker: "FOL") == "FOL")
-    #expect(CompanyDirectory.name(forTicker: "aapl") == "Apple Inc.")
+@Test func aSummaryOfATickerOutsideTheCatalogKeepsItsTicker() throws {
+    let summary = PositionSummary(
+        try position(
+            ticker: "FOL",
+            quantity: Decimal(1),
+            purchasePrice: Decimal(10),
+            currentPrice: Decimal(10),
+            currencyCode: "EUR"
+        ),
+        stock: InMemoryStockCatalog().stock(forTicker: "FOL")
+    )
+
+    #expect(summary.companyName == "FOL")
+    #expect(summary.logoURL == nil)
 }
 
 @MainActor

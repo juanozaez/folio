@@ -3,6 +3,7 @@ import Combine
 import NewCashDeposit
 import NewTransaction
 import Position
+import Stock
 import Transaction
 
 @MainActor
@@ -21,9 +22,10 @@ final class PortfolioPresentationModel: ObservableObject {
     }
 
     var summaries: [PositionSummary] {
-        positions.map(PositionSummary.init)
+        positions.map { PositionSummary($0, stock: stocks.stock(forTicker: $0.ticker)) }
     }
 
+    private let stocks: any StockCatalog
     private let loadPositions: SearchPositions
     private let addTransaction: AddTransaction
     private let calculateCash: CalculateCash
@@ -33,8 +35,10 @@ final class PortfolioPresentationModel: ObservableObject {
         loadPositions: SearchPositions,
         addTransaction: AddTransaction,
         calculateCash: CalculateCash,
-        addCashDeposit: AddCashDeposit
+        addCashDeposit: AddCashDeposit,
+        stocks: any StockCatalog
     ) {
+        self.stocks = stocks
         self.loadPositions = loadPositions
         self.addTransaction = addTransaction
         self.calculateCash = calculateCash
