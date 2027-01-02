@@ -14,7 +14,8 @@ let package = Package(
         .target(name: "NewCashDeposit", dependencies: ["CashDeposit"]),
         .target(
             name: "Portfolio",
-            dependencies: ["CashDeposit", "NewCashDeposit", "NewTransaction", "Position", "Transaction"]
+            dependencies: ["CashDeposit", "NewCashDeposit", "NewTransaction", "Position", "Transaction"],
+            resources: [.copy("Resources/CompanyLogos")]
         ),
         .executableTarget(
             name: "Folio",
