@@ -20,6 +20,10 @@ final class PortfolioPresentationModel: ObservableObject {
         return PortfolioTotals(positions: positions, cash: cash)
     }
 
+    var summaries: [PositionSummary] {
+        positions.map(PositionSummary.init)
+    }
+
     private let loadPositions: SearchPositions
     private let addTransaction: AddTransaction
     private let calculateCash: CalculateCash

@@ -32,7 +32,6 @@ public struct PortfolioView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
                     header
-                    sampleNotice
 
                     if model.positions.isEmpty && !model.hasLoadedPortfolio {
                         loadingState
@@ -47,7 +46,7 @@ public struct PortfolioView: View {
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
             }
         }
-        .frame(minWidth: 760, minHeight: 520)
+        .frame(minWidth: 900, minHeight: 560)
         .background(Color(nsColor: .windowBackgroundColor))
         .task {
             model.reload()
@@ -65,7 +64,7 @@ public struct PortfolioView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 24) {
             HStack(alignment: .top, spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Cartera")
@@ -98,51 +97,66 @@ public struct PortfolioView: View {
     }
 
     private var totalsBar: some View {
-        HStack(alignment: .top, spacing: 20) {
-            totalSummary("Invertido", amount: model.totals?.investedInEUR)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Divider()
-            totalSummary("Cash", amount: model.totals?.cashInEUR)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Divider()
-            totalSummary("Valor", amount: model.totals?.valueInEUR)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(16)
-        .background(.background, in: RoundedRectangle(cornerRadius: 10))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(Color.primary.opacity(0.1))
+        HStack(alignment: .top, spacing: 16) {
+            summaryCard(
+                "Invertido",
+                systemImage: "banknote",
+                amount: model.totals?.investedInEUR,
+                caption: "Capital inicial"
+            )
+            summaryCard(
+                "Cash",
+                systemImage: "creditcard",
+                amount: model.totals?.cashInEUR,
+                caption: "Disponible para invertir"
+            )
+            summaryCard(
+                "Valor",
+                systemImage: "chart.line.uptrend.xyaxis",
+                amount: model.totals?.valueInEUR,
+                performance: model.totals?.performance
+            )
         }
     }
 
-    private func totalSummary(_ title: String, amount: Decimal?) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.callout)
-                .foregroundStyle(.secondary)
+    private func summaryCard(
+        _ title: String,
+        systemImage: String,
+        amount: Decimal?,
+        caption: String? = nil,
+        performance: Performance? = nil
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: systemImage)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                if let performance {
+                    performanceBadge(performance)
+                }
+            }
+
             Text(formatAmount(amount, currencyCode: Cash.currencyCode))
-                .font(.title3.weight(.semibold))
+                .font(.title2.weight(.semibold))
                 .monospacedDigit()
-        }
-        .accessibilityElement(children: .combine)
-    }
 
-    private var sampleNotice: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "info.circle.fill")
-                .foregroundStyle(.blue)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Datos de ejemplo")
-                    .font(.headline)
-                Text("Cifras ficticias. No son cotizaciones actuales ni datos de una cartera real.")
+            if let caption {
+                Text(caption)
+                    .font(.callout)
                     .foregroundStyle(.secondary)
             }
         }
         .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.blue.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(.background, in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.primary.opacity(0.1))
+        }
         .accessibilityElement(children: .combine)
     }
 
@@ -213,8 +227,10 @@ public struct PortfolioView: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Recargar", action: reload)
-                    .disabled(model.isLoading)
+                Button(action: reload) {
+                    Label("Recargar", systemImage: "arrow.clockwise")
+                }
+                .disabled(model.isLoading)
             }
 
             VStack(spacing: 0) {
@@ -225,63 +241,109 @@ public struct PortfolioView: View {
                     columnHeader("Precio €", alignment: .trailing)
                     columnHeader("Invertido €", alignment: .trailing)
                     columnHeader("Valor €", alignment: .trailing)
+                    columnHeader("Rendimiento", alignment: .trailing)
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .background(Color.primary.opacity(0.035))
 
-                ForEach(model.positions) { position in
-                    HStack(spacing: 12) {
-                        HStack(spacing: 10) {
-                            companyIcon(for: position.ticker)
-                            Text(position.ticker)
-                                .fontWeight(.semibold)
-                                .lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(formatQuantity(position.quantity))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(formatAmount(position.currentPrice, currencyCode: position.currencyCode))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(formatAmount(position.currentPriceInEUR, currencyCode: Cash.currencyCode))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(formatAmount(position.investedInEUR, currencyCode: Cash.currencyCode))
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(formatAmount(position.positionValueInEUR, currencyCode: Cash.currencyCode))
-                            .fontWeight(.medium)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
-                    .overlay(alignment: .bottom) {
-                        Divider()
-                    }
-                    .accessibilityElement(children: .combine)
+                ForEach(model.summaries) { summary in
+                    positionRow(summary)
                 }
             }
             .background(.background, in: RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
             .overlay {
                 RoundedRectangle(cornerRadius: 10)
                     .strokeBorder(Color.primary.opacity(0.1))
             }
-
-            Text("Los datos de ejemplo se mantienen iguales cada vez que recargas.")
-                .font(.callout)
-                .foregroundStyle(.secondary)
         }
+    }
+
+    private func positionRow(_ summary: PositionSummary) -> some View {
+        HStack(spacing: 12) {
+            HStack(spacing: 10) {
+                companyIcon(for: summary.ticker)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(summary.ticker)
+                        .fontWeight(.semibold)
+                    Text(summary.companyName)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+                .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            amountCell(formatQuantity(summary.quantity))
+            amountCell(formatAmount(summary.price, currencyCode: summary.currencyCode))
+            amountCell(formatAmount(summary.priceInEUR, currencyCode: Cash.currencyCode))
+            amountCell(formatAmount(summary.investedInEUR, currencyCode: Cash.currencyCode))
+            amountCell(
+                formatAmount(summary.valueInEUR, currencyCode: Cash.currencyCode),
+                weight: .medium
+            )
+            performanceCell(summary.performance)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) {
+            Divider()
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func amountCell(_ text: String, weight: Font.Weight = .regular) -> some View {
+        Text(text)
+            .fontWeight(weight)
+            .monospacedDigit()
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private func performanceCell(_ performance: Performance?) -> some View {
+        Group {
+            if let performance {
+                percentageBadge(performance)
+            } else {
+                Text("—")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+
+    private func performanceBadge(_ performance: Performance) -> some View {
+        HStack(spacing: 8) {
+            percentageBadge(performance)
+            Text(formatSignedAmount(performance.amount, currencyCode: Cash.currencyCode))
+                .font(.callout.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(performanceColor(performance))
+        }
+    }
+
+    private func percentageBadge(_ performance: Performance) -> some View {
+        Text(formatSignedPercentage(performance.percentage))
+            .font(.callout.weight(.medium))
+            .monospacedDigit()
+            .foregroundStyle(performanceColor(performance))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(performanceColor(performance).opacity(0.14), in: Capsule())
+    }
+
+    private func performanceColor(_ performance: Performance) -> Color {
+        performance.isGain ? .green : .red
     }
 
     private func companyIcon(for ticker: String) -> some View {
         Text(String(ticker.prefix(2)))
             .font(.caption.weight(.bold))
             .foregroundStyle(.secondary)
-            .frame(width: 28, height: 28)
-            .background(Color.primary.opacity(0.08), in: Circle())
+            .frame(width: 30, height: 30)
+            .background(Color.primary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
             .accessibilityHidden(true)
     }
 
@@ -294,7 +356,7 @@ public struct PortfolioView: View {
     }
 
     private func formatQuantity(_ quantity: Decimal) -> String {
-        quantity.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(0...2)))
+        quantity.formatted(.number.locale(Self.spanish).precision(.fractionLength(0...2)))
     }
 
     private func formatAmount(_ amount: Decimal?, currencyCode: String) -> String {
@@ -310,8 +372,21 @@ public struct PortfolioView: View {
         default:
             symbol = currencyCode
         }
-        return "\(amount.formatted(.number.locale(Locale(identifier: "es_ES")).precision(.fractionLength(2)))) \(symbol)"
+        let formatted = amount.formatted(.number.locale(Self.spanish).precision(.fractionLength(2)))
+        return "\(formatted) \(symbol)"
     }
+
+    private func formatSignedAmount(_ amount: Decimal, currencyCode: String) -> String {
+        let formatted = formatAmount(abs(amount), currencyCode: currencyCode)
+        return amount < .zero ? "-\(formatted)" : "+\(formatted)"
+    }
+
+    private func formatSignedPercentage(_ percentage: Decimal) -> String {
+        let formatted = percentage.formatted(.number.locale(Self.spanish).precision(.fractionLength(2)))
+        return percentage < .zero ? "\(formatted)%" : "+\(formatted)%"
+    }
+
+    private static let spanish = Locale(identifier: "es_ES")
 
     private func reload() {
         model.reload()
