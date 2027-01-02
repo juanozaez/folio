@@ -1,13 +1,32 @@
 # Company logos
 
 Thumbnails of the marks that identify each company in the portfolio list. They are
-included only to identify the security, be it a listed value or a fund. The marks
-remain the property of their respective owners, and their presence here does not
-imply any sponsorship, affiliation or endorsement.
+included only to identify the security. The marks remain the property of their
+respective owners, and their presence here does not imply any sponsorship,
+affiliation or endorsement.
 
-Every file is an unmodified 120 px wide thumbnail of a Wikimedia Commons file whose
-copyright status is public domain (simple shapes and lettering). Redistributing a
-public domain image does not grant any trademark right over it.
+## Format
+
+Every file is a `128 x 128` square canvas with a transparent background and the mark
+centred inside it, so that all the logos weigh the same in the list:
+
+- A mark up to `1.5:1` is scaled so its longest side is `96` px (75 % of the canvas).
+- A wider mark, such as a wordmark, is scaled so its width is `112` px (87.5 % of the
+  canvas).
+
+The view draws the canvas at the size of the row icon, so the proportions come from
+the file and not from the SwiftUI layout. To add a company, compose its logo with that
+rule, drop the PNG here named after its ticker, and add the row below. A ticker that
+lists in several markets needs its venue in the file name, as in `AMS-ASML.png`,
+matching the ticker format the app already accepts.
+
+## Sources
+
+Composed on 2026-01-02 from the 500 px thumbnails that the Wikimedia Commons API
+serves (`prop=imageinfo`, `iiurlwidth=480`). The marks were trimmed of empty margins,
+scaled and centred; no recolouring, redrawing or distortion. Copyright status is
+public domain (simple shapes and lettering), which grants no trademark right over the
+mark itself.
 
 | File | Commons file | Licence |
 | --- | --- | --- |
@@ -15,10 +34,3 @@ public domain image does not grant any trademark right over it.
 | `ASML.png` | [ASML Logo.svg](https://commons.wikimedia.org/wiki/File:ASML_Logo.svg) | Public domain |
 | `MSFT.png` | [Microsoft logo.svg](https://commons.wikimedia.org/wiki/File:Microsoft_logo.svg) | Public domain |
 | `NVDA.png` | [Nvidia logo.svg](https://commons.wikimedia.org/wiki/File:Nvidia_logo.svg) | Public domain |
-
-To add a company, drop a PNG named after its ticker in this folder and add the row.
-A ticker that lists in several markets will need its venue in the file name, as in
-`AMS-ASML.png`, matching the ticker format the app already accepts.
-
-Downloaded on 2026-01-02 through the Wikimedia Commons API (`prop=imageinfo`,
-`iiurlwidth=96`, which serves the 120 px thumbnail).

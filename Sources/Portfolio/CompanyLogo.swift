@@ -11,7 +11,6 @@ struct CompanyLogo: View {
                 Image(nsImage: image)
                     .resizable()
                     .scaledToFit()
-                    .padding(2)
                     .background(.white, in: shape)
                     .overlay { shape.strokeBorder(Color.primary.opacity(0.12)) }
             } else {

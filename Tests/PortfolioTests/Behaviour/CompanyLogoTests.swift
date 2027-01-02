@@ -36,6 +36,16 @@ import Testing
     #expect(PositionSummary(position).logoURL == CompanyDirectory.logoURL(forTicker: "AAPL"))
 }
 
+@Test func everyLogoFollowsTheSameCanvasFormat() throws {
+    let logos = CompanyDirectory.logoURLs()
+
+    #expect(!logos.isEmpty)
+    for url in logos {
+        let side = try canvasSide(of: url)
+        #expect(side == 128, "\(url.lastPathComponent) is not a 128 pt square")
+    }
+}
+
 @Test func theSummaryOfATickerWithoutALogoHasNone() throws {
     let position = try Position(
         id: PositionID(rawValue: UUID()),
@@ -47,4 +57,14 @@ import Testing
     )
 
     #expect(PositionSummary(position).logoURL == nil)
+}
+
+private func canvasSide(of url: URL) throws -> Int? {
+    let data = try Data(contentsOf: url)
+    guard data.count >= 24 else {
+        return nil
+    }
+    let width = data[16..<20].reduce(0) { $0 << 8 | Int($1) }
+    let height = data[20..<24].reduce(0) { $0 << 8 | Int($1) }
+    return width == height ? width : nil
 }

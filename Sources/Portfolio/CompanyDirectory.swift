@@ -23,4 +23,12 @@ enum CompanyDirectory {
             subdirectory: "CompanyLogos"
         )
     }
+
+    static func logoURLs() -> [URL] {
+        guard let directory = Bundle.module.url(forResource: "CompanyLogos", withExtension: nil) else {
+            return []
+        }
+        let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
+        return files.filter { $0.pathExtension == "png" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
 }
